@@ -9,6 +9,9 @@ struct Cihaz: Decodable, Identifiable, Equatable {
     var id = "", name = "", os = "", model = "", paired = false, connected = false, addr = "", rtt = 0.0
     var caps: [String] = [], perms: [String: Bool] = [:], granted: [String: Bool] = [:], rules = Kural(), lastSeen = 0, pairedAt = 0
     var info: Bilgi?, sync: Esitleme?
+    // Aynı cihaz eşleşince bir listeden diğerine geçer. Kimlikler ayrı olmazsa SwiftUI eski kartı ekranda bırakır.
+    var eslesenNo: String { "e" + id }
+    var yakinNo: String { "y" + id }
     func izinli(_ p: String) -> Bool { granted[p] == true }
     func yapar(_ c: String) -> Bool { caps.contains(c) }
 }

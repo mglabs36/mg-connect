@@ -72,7 +72,7 @@ struct AnaEkran: View {
         let d = c.durum, bagli = d.eslesen.filter(\.connected).count
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
                         Image("Logo").resizable().scaledToFit().frame(width: 40, height: 34)
                         VStack(alignment: .leading, spacing: 0) { Text("MG Connect").font(.title2.bold()); Not(bagli > 0 ? "\(bagli) cihaz bağlı" : "Bağlı cihaz yok") }
@@ -84,11 +84,11 @@ struct AnaEkran: View {
                             Button { okut = true } label: { Label("QR kodu okut", systemImage: "qrcode.viewfinder") }.buttonStyle(AnaDugme()).padding(.top, 10)
                         }
                     }
-                    ForEach(d.eslesen) { x in NavigationLink(value: x.id) { CihazKarti(d: x) }.buttonStyle(.plain).accessibilityIdentifier("cihaz") }
+                    ForEach(d.eslesen, id: \.eslesenNo) { x in NavigationLink(value: x.id) { CihazKarti(d: x) }.buttonStyle(.plain).accessibilityIdentifier("cihaz") }
                     ForEach(d.transfers) { AktarimKarti(t: $0) }
                     HStack(spacing: 10) { Bolum("Yakındaki cihazlar"); if d.yakin.isEmpty { ProgressView().controlSize(.small) } }
                     if d.yakin.isEmpty { Not("Aranıyor. Yerel ağ iznini vermediysen iPhone Ayarları'nda MG Connect için aç. QR kodu ya da IP adresiyle de ekleyebilirsin.") }
-                    ForEach(d.yakin) { x in
+                    ForEach(d.yakin, id: \.yakinNo) { x in
                         Kart(dolgu: 14) {
                             HStack(spacing: 12) {
                                 Rozet(os: x.os, acik: false, boy: 42)
@@ -104,7 +104,7 @@ struct AnaEkran: View {
                         Button { elle = true } label: { Label("IP ile ekle", systemImage: "network") }.buttonStyle(YanDugme())
                     }
                     if !d.history.isEmpty { Bolum("Son aktarımlar"); ForEach(Array(d.history.prefix(4).enumerated()), id: \.offset) { GecmisSatiri(h: $1) } }
-                }.padding(18).padding(.bottom, 40).animation(.snappy, value: d.devices.map(\.id))
+                }.padding(18).padding(.bottom, 40).animation(.snappy, value: d.devices.map(\.eslesenNo) + d.eslesen.map(\.id))
             }
             .background(Zemin()).toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { CihazEkrani(id: $0) }
