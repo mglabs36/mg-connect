@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## 0.1.1, geliştirme sürümü (31 Aralık 2026)
+
+- **iPhone:** MG Connect ekranda değilken de bağlı kalır, dosya gönderip alır. Ayarlar > Arka planda bağlı kal ile kapatılabilir.
+- **iPhone:** arka plandayken gelen dosya bildirimden kabul edilir ya da reddedilir. Sonuç da bildirimle gelir.
+- Sınandı (iPhone simülatörü): 75 saniye arka planda kaldıktan sonra 60 MB dosya bildirimden kabul edildi, uygulama açılmadan tamamlandı.
+- Sınanmadı: gerçek iPhone, kilitli ekran, saatlerce arka planda kalma, telefon görüşmesi sonrası, arka planda gönderme ve pil etkisi.
+
 ## 0.1.0, geliştirme sürümü (30 Aralık 2026)
 
 İlk sürüm: ortak çekirdek, Fedora KDE, Android ve iPhone uygulamaları.
@@ -31,5 +38,5 @@ Telefon sınamalarında karşı taraf, bilgisayar gibi davranan bir sınama prog
 - Boş klasörler ve sembolik bağlar aktarılmaz.
 - Gönderen uygulama tamamen kapanırsa aktarım listeden düşer. Aynı dosya yeniden gönderilince kaldığı yerden sürer.
 - Eşitlemede silme aktarılmaz.
-- iPhone arka plandayken yeni dosya alamaz.
+- iPhone'da uygulama yukarı kaydırılıp kapatılırsa ya da telefon yeniden başlarsa, yeniden açılana kadar dosya alamaz.
 - Diğer platform sınırları [mimari belgesinde](MIMARI.md#platform-sınırları).

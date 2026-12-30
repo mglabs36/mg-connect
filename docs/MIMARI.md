@@ -45,7 +45,7 @@ KDE Connect'in kaynak kodu incelendi, kod alınmadı.
 
 ## Platform sınırları
 
-- **iOS** UDP yayınına özel izin ister, bu yüzden yalnızca Bonjour kullanılır. Uygulama arka plandayken bağlantı kesilir. Süren aktarım iOS 26'da `BGContinuedProcessingTask`, öncesinde yaklaşık 30 saniyelik ek süreyle devam eder.
+- **iOS** UDP yayınına özel izin ister, bu yüzden yalnızca Bonjour kullanılır. iOS arka plandaki uygulamayı uyutup bağlantılarını kapatır. **Arka planda bağlı kal** açıkken uygulama duyulmayan bir ses döndürerek ayakta kalır (`ArkaPlan.swift`). App Store bu yöntemi kabul etmez, Ad Hoc kurulumda kullanılabilir. Ayar kapalıysa yalnızca süren aktarım devam eder: iOS 26'da `BGContinuedProcessingTask`, öncesinde yaklaşık 30 saniye.
 - **iOS** başka uygulamaların bildirimlerini okutmaz ve panoyu arka planda yazdırmaz.
 - **Android 10 ve üstü** panoyu yalnızca ekrandaki uygulamaya okutur.
 - **Kamera** bilgisayarda ayrı pencerede görünür, web kamerası aygıtı oluşturmaz. Bunun için çekirdek modülü (`v4l2loopback`) gerekirdi.
