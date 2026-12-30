@@ -1,5 +1,13 @@
 # Sürüm notları
 
+## 0.1.3, geliştirme sürümü (31 Aralık 2026)
+
+- **Fedora:** yeni sürüm çıkınca haber verir. Ayarlar'dan kapatılabilir.
+- **iPhone ve Android:** Ayarlar'da kurulu uygulamanın gerçek sürümü görünür (Zipa'nın verdiği numara).
+- **Android:** gelen dosya doğrudan İndirilenler'e iner, iki kat yer kaplamaz. Android 10'da bunun için depolama izni istenir. SD kart gibi doğrudan yazılamayan bir klasör seçilirse dosya eskisi gibi önce uygulamanın alanına iner.
+- Sınandı: Android 10 ve 15 öykünücüsü (6 GB boş alanda 3,6 GB dosya, Zipa betiğiyle derlenen APK), iPhone simülatörü, Fedora 44 ve 45 (sürüm bilgisi yerel dosyadan).
+- 0.1.2 atlandı, iPhone'da Zipa bu numarayı kullanmıştı.
+
 ## 0.1.1, geliştirme sürümü (31 Aralık 2026)
 
 - **iPhone:** MG Connect ekranda değilken de bağlı kalır, dosya gönderip alır. Ayarlar > Arka planda bağlı kal ile kapatılabilir.
