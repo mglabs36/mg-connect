@@ -77,7 +77,7 @@ ApplicationWindow {
                 Text { width: parent.width; wrapMode: Text.Wrap; text: backend.error; color: Theme.bad; font.pixelSize: 14 }
             }
             component Fade: Loader { anchors.fill: parent; opacity: active ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 170 } } }
-            Fade { active: win.page === "home" && !backend.error; sourceComponent: HomePage { st: win.st; onOpen: id => { win.device = id; win.page = "device" } onQr: qrs.open() onManual: man.open() } }
+            Fade { active: win.page === "home" && !backend.error; sourceComponent: HomePage { st: win.st; onOpen: id => { win.device = id; win.page = "device" }; onQr: qrs.open(); onManual: man.open() } }
             Fade { active: win.page === "device"; sourceComponent: DevicePage { d: win.dev || ({}); onBack: win.page = "home" } }
             Fade { active: win.page === "transfers"; sourceComponent: TransfersPage { st: win.st } }
             Fade { active: win.page === "settings"; sourceComponent: SettingsPage { st: win.st } }

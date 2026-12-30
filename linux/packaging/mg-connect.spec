@@ -24,7 +24,7 @@ No cloud service is involved.
 
 %build
 %cmake -S linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-%cmake_build
+%cmake_build -- -k 0
 
 %install
 %cmake_install
