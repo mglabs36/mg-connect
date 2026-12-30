@@ -20,3 +20,5 @@ echo "== Ekran görüntüleri"
 ( "$CLI" -dir /tmp/telefon -name "Mahsun'un iPhone'u" -os ios -yes < /dev/null > /dev/null 2>&1 & echo $! > /tmp/cli.pid )
 sleep 1; MGC_SHOTS="$O" timeout 60 mg-connect >> "$O/uygulama.txt" 2>&1; kill "$(cat /tmp/cli.pid)"
 ls "$O"; if grep -E 'qrc:.*(Error|error|undefined|Cannot|Unable|is not)' "$O/uygulama.txt"; then echo "Arayüzde hata var"; exit 1; fi
+
+grep -hE "SIMGE|DURUM" "$O/uygulama.txt" | head -20

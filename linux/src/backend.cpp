@@ -309,6 +309,7 @@ QPixmap IconProvider::requestPixmap(const QString &id, QSize *size, const QSize 
     q.setCompositionMode(QPainter::CompositionMode_SourceIn);
     q.fillRect(p.rect(), c);
     q.end();
+    { QImage im = p.toImage(); int n = 0; for (int y = 0; y < im.height(); y++) for (int x = 0; x < im.width(); x++) n += qAlpha(im.pixel(x, y)) > 0; qWarning() << "SIMGE" << id << req << s << p.size() << c << "dolu" << n; }
     if (size) *size = p.size();
     return p;
 }
