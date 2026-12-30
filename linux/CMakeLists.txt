@@ -9,6 +9,10 @@ find_package(KF6GuiAddons REQUIRED)
 find_program(GO go REQUIRED)
 qt_standard_project_setup(REQUIRES 6.6)
 qt_policy(SET QTP0001 NEW)
+# Theme tekil nesnesi alt klasördeki dosyalardan da görünsün
+if(QT_KNOWN_POLICY_QTP0004)
+  qt_policy(SET QTP0004 NEW)
+endif()
 
 # Ortak çekirdek statik kitaplık olarak derlenir ve uygulamaya gömülür
 set(CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../core")

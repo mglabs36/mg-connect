@@ -162,7 +162,7 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
         e.acik.forEach { $0.stopAccessingSecurityScopedResource() }
         if let s = e.sil { try? FileManager.default.removeItem(at: s) }
     }
-    static func geciciKlasor() -> URL {
+    nonisolated static func geciciKlasor() -> URL {
         let u = FileManager.default.temporaryDirectory.appendingPathComponent("gonder/" + UUID().uuidString, isDirectory: true)
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true); return u
     }

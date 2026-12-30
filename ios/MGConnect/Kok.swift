@@ -3,7 +3,9 @@ import SwiftUI
 struct Kok: View {
     @Environment(Cekirdek.self) private var c
     @State private var sekme = 0
-    @State private var okut = false, goster = false, elle = false
+    @State private var okut = false
+    @State private var goster = false
+    @State private var elle = false
     @State private var baglanti: String?
     @State private var paylasilan: Paylasilan?
     @Environment(\.scenePhase) private var evre
@@ -63,7 +65,9 @@ struct Haber: View {
 
 struct AnaEkran: View {
     @Environment(Cekirdek.self) private var c
-    @Binding var okut: Bool, goster: Bool, elle: Bool
+    @Binding var okut: Bool
+    @Binding var goster: Bool
+    @Binding var elle: Bool
     var body: some View {
         let d = c.durum, bagli = d.eslesen.filter(\.connected).count
         NavigationStack {
@@ -199,7 +203,9 @@ struct KodEkrani: View {
 struct ElleEkle: View {
     @Environment(Cekirdek.self) private var c
     @Environment(\.dismiss) private var kapat
-    @State private var ip = "", hata = "", suruyor = false
+    @State private var ip = ""
+    @State private var hata = ""
+    @State private var suruyor = false
     @FocusState private var odak: Bool
     var body: some View {
         Alt {

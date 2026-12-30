@@ -56,7 +56,8 @@ struct OnIzleme: UIViewRepresentable {
 
 struct Okuyucu: View {
     let bulundu: (String) -> Void, kapat: () -> Void
-    @State private var k = KameraOturumu(), izin: Bool?
+    @State private var k = KameraOturumu()
+    @State private var izin: Bool?
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
@@ -76,7 +77,9 @@ struct KameraEkrani: View {
     @Environment(Cekirdek.self) private var c
     @Environment(\.dismiss) private var kapat
     let d: Cihaz
-    @State private var k = KameraOturumu(), akis = "", on = false
+    @State private var k = KameraOturumu()
+    @State private var akis = ""
+    @State private var on = false
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()

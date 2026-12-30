@@ -3,6 +3,13 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct CihazEkrani: View {
+    private static func sekmeler(_ d: Cihaz) -> [(String, String)] {
+        var l: [(String, String)] = [("paylas", "Paylaş")]
+        if d.yapar("media") { l.append(("kumanda", "Kumanda")) }
+        if d.yapar("screen") { l.append(("ekran", "Ekran")) }
+        l.append(("bilgi", "Bilgi")); l.append(("izin", "İzinler"))
+        return l
+    }
     @Environment(Cekirdek.self) private var c
     @Environment(\.dismiss) private var geri
     let id: String
@@ -10,7 +17,7 @@ struct CihazEkrani: View {
     @State private var kamera = false
     var body: some View {
         let d = c.durum.eslesen.first { $0.id == id } ?? Cihaz()
-        let sekmeler: [(String, String)] = [("paylas", "Paylaş")] + (d.yapar("media") ? [("kumanda", "Kumanda")] : []) + (d.yapar("screen") ? [("ekran", "Ekran")] : []) + [("bilgi", "Bilgi"), ("izin", "İzinler")]
+        let sekmeler = Self.sekmeler(d)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 14) {
@@ -43,7 +50,10 @@ struct PaylasSayfasi: View {
     @Environment(Cekirdek.self) private var c
     let d: Cihaz
     @Binding var kamera: Bool
-    @State private var sec = false, foto: [PhotosPickerItem] = [], metin = "", hazirlanan = 0
+    @State private var sec = false
+    @State private var foto: [PhotosPickerItem] = []
+    @State private var metin = ""
+    @State private var hazirlanan = 0
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button { sec = true } label: { Label("Dosya ya da klasör gönder", systemImage: "paperplane.fill") }.buttonStyle(AnaDugme()).disabled(!d.connected)
@@ -58,7 +68,7 @@ struct PaylasSayfasi: View {
             if d.perms["sync"] == true { Button { c.yolla("sync.now", ["device": d.id]) } label: { Label(d.sync?.busy == true ? "Eşitleniyor…" : "Klasörü şimdi eşitle", systemImage: "arrow.triangle.2.circlepath") }.buttonStyle(YanDugme()).disabled(!d.connected || d.sync?.busy == true) }
             if let e = d.sync?.err { Text(e).font(.subheadline).foregroundStyle(Color.kotu) }
             HStack(alignment: .bottom, spacing: 10) {
-                TextField("Metin ya da bağlantı", text: $metin, axis: .vertical).lineLimit(1..0.5).padding(14).background(Color.kabarik, in: .rect(cornerRadius: 16, style: .continuous))
+                TextField("Metin ya da bağlantı", text: $metin, axis: .vertical).lineLimit(1...5).padding(14).background(Color.kabarik, in: .rect(cornerRadius: 16, style: .continuous))
                 Button { let t = metin; Task { do { try await c.yap("text", ["device": d.id, "text": t]); metin = ""; c.haber = "Gönderildi" } catch { c.haber = error.localizedDescription } } } label: { Image(systemName: "arrow.up").font(.headline).foregroundStyle(.white).frame(width: 48, height: 48).background(LinearGradient.marka, in: .circle) }
                     .disabled(metin.isEmpty || !d.connected).opacity(metin.isEmpty || !d.connected ? 0.4 : 1).accessibilityLabel("Metni gönder")
             }
@@ -90,7 +100,10 @@ struct Medya: Transferable {
 struct Kumanda: View {
     @Environment(Cekirdek.self) private var c
     let d: Cihaz
-    @State private var l: [Oynatici] = [], ses: Ses?, suruklenen: Double?, komutlar: [Komut] = []
+    @State private var l: [Oynatici] = []
+    @State private var ses: Ses?
+    @State private var suruklenen: Double?
+    @State private var komutlar: [Komut] = []
     @State private var soru: (baslik: String, not: String, is: () -> Void)?
     private func yap(_ m: String, _ p: [String: Any] = [:]) { Task { do { try await c.uzakYap(d.id, m, p) } catch { c.haber = error.localizedDescription } } }
     private func oku() async {
@@ -167,7 +180,11 @@ struct Kumanda: View {
 struct EkranGoruntusu: View {
     @Environment(Cekirdek.self) private var c
     let d: Cihaz
-    @State private var g: UIImage?, suruyor = false, surekli = false, hata = "", tam = false
+    @State private var g: UIImage?
+    @State private var suruyor = false
+    @State private var surekli = false
+    @State private var hata = ""
+    @State private var tam = false
     private struct Yanit: Decodable { let jpeg: String }
     private func al() async {
         suruyor = true; defer { suruyor = false }
@@ -189,7 +206,10 @@ struct EkranGoruntusu: View {
 struct Buyutec: View {
     @Binding var g: UIImage?
     @Environment(\.dismiss) private var kapat
-    @State private var o: CGFloat = 1, son: CGFloat = 1, y = CGSize.zero, sonY = CGSize.zero
+    @State private var o: CGFloat = 1
+    @State private var son: CGFloat = 1
+    @State private var y = CGSize.zero
+    @State private var sonY = CGSize.zero
     var body: some View {
         ZStack { Color.black.ignoresSafeArea()
             if let g { Image(uiImage: g).resizable().scaledToFit().scaleEffect(o).offset(y)
@@ -202,7 +222,8 @@ struct Buyutec: View {
 struct BilgiSayfasi: View {
     @Environment(Cekirdek.self) private var c
     let d: Cihaz
-    @State private var h: Hiz?, suruyor = false
+    @State private var h: Hiz?
+    @State private var suruyor = false
     var body: some View {
         let i = d.info
         let l: [(String, String)] = [("Sistem", i?.system ?? (d.model.isEmpty ? d.os : d.model)), ("Pil", i?.battery.map { "%\($0)" + (i?.charging == true ? ", şarj oluyor" : "") } ?? "bilinmiyor"),
@@ -221,7 +242,9 @@ struct BilgiSayfasi: View {
 struct Izinler: View {
     @Environment(Cekirdek.self) private var c
     let d: Cihaz, bitti: () -> Void
-    @State private var sor = false, mb = "", tur = ""
+    @State private var sor = false
+    @State private var mb = ""
+    @State private var tur = ""
     private func kural(_ k: Kural) { c.yolla("device.rules", ["device": d.id, "rules": ["auto": k.auto, "maxMB": k.maxMB, "exts": k.exts] as [String: Any]]) }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -250,7 +273,9 @@ struct Izinler: View {
 struct Ayarlar: View {
     @Environment(Cekirdek.self) private var c
     @AppStorage("tema") private var tema = "system"
-    @State private var ad = "", sec = false, klasor = ""
+    @State private var ad = ""
+    @State private var sec = false
+    @State private var klasor = ""
     var body: some View {
         let k = c.durum.`self`
         NavigationStack {
