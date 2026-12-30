@@ -32,7 +32,7 @@ Flickable {
             title: "Bu bilgisayar"
             Text { text: "Diğer cihazlarda görünen ad"; color: Theme.dim; font.pixelSize: 13 }
             Field { width: Math.min(parent.width, 360); text: page.s.name || ""; maximumLength: 40; onEditingFinished: if (text && text !== page.s.name) page.set({ name: text }) }
-            Text { width: parent.width; wrapMode: Text.WrapAnywhere; color: Theme.dim; font.pixelSize: 12.5; text: page.st.self ? "Adres: " + ((page.st.self.addrs || []).join(", ") || "ağ yok") + "  ·  Kapı: " + page.st.self.port + "  ·  Sürüm " + page.st.self.version : "" }
+            Text { width: parent.width; wrapMode: Text.WrapAnywhere; color: Theme.dim; font.pixelSize: 13; text: page.st.self ? "Adres: " + ((page.st.self.addrs || []).join(", ") || "ağ yok") + "  ·  Kapı: " + page.st.self.port + "  ·  Sürüm " + page.st.self.version : "" }
         }
         Section {
             title: "Görünüm"
@@ -50,7 +50,7 @@ Flickable {
                 RowLayout { width: parent.width
                     Column { Layout.fillWidth: true; spacing: 2
                         Text { text: modelData[1]; color: Theme.text; font.pixelSize: 14 }
-                        Text { width: parent.width; elide: Text.ElideMiddle; text: page.s[modelData[0]] || ""; color: Theme.dim; font.pixelSize: 12.5 } }
+                        Text { width: parent.width; elide: Text.ElideMiddle; text: page.s[modelData[0]] || ""; color: Theme.dim; font.pixelSize: 13 } }
                     Btn { text: "Değiştir"; onClicked: { page.pick = modelData[0]; fd.open() } } } }
         }
         Section {

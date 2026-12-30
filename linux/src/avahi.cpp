@@ -1,4 +1,5 @@
 #include "avahi.h"
+#include <QDBusMetaType>
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusReply>
@@ -9,6 +10,7 @@ static const QString TYPE = QStringLiteral("_mgconnect._tcp");
 static QDBusMessage msg(const QString &path, const char *iface, const char *m) { return QDBusMessage::createMethodCall(S, path, S + "." + iface, m); }
 
 Avahi::Avahi(const QString &id, int port, QObject *parent) : QObject(parent), m_id(id), m_port(port) {
+    qDBusRegisterMetaType<QList<QByteArray>>();
     auto b = QDBusConnection::systemBus();
     // Avahi yanıt dönmeden sinyal yollayabilir, bu yüzden yol belirtmeden önceden dinlenir
     b.connect(S, QString(), S + ".ServiceBrowser", "ItemNew", this, SLOT(itemNew(int,int,QString,QString,QString,uint)));

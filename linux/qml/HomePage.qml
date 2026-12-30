@@ -80,8 +80,8 @@ Flickable {
                         anchors { left: parent.left; leftMargin: 20; bottom: parent.bottom; bottomMargin: 62 }
                         spacing: 14
                         visible: !!dc.d.connected
-                        Text { visible: dc.info.battery !== undefined; text: "Pil %" + dc.info.battery + (dc.info.charging ? ", şarjda" : ""); color: Theme.dim; font.pixelSize: 12.5 }
-                        Text { visible: !!dc.info.total; text: Theme.size(dc.info.free || 0) + " boş"; color: Theme.dim; font.pixelSize: 12.5 }
+                        Text { visible: dc.info.battery !== undefined; text: "Pil %" + dc.info.battery + (dc.info.charging ? ", şarjda" : ""); color: Theme.dim; font.pixelSize: 13 }
+                        Text { visible: !!dc.info.total; text: Theme.size(dc.info.free || 0) + " boş"; color: Theme.dim; font.pixelSize: 13 }
                     }
                     Row {
                         anchors { left: parent.left; leftMargin: 16; bottom: parent.bottom; bottomMargin: 16 }
@@ -117,7 +117,7 @@ Flickable {
                     Column {
                         anchors { left: nb.right; leftMargin: 14; right: pb.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         Text { width: parent.width; elide: Text.ElideRight; text: d.name || ""; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 15; font.weight: Font.DemiBold }
-                        Text { text: Theme.osName(d.os) + "  ·  " + (d.addr || ""); color: Theme.dim; font.pixelSize: 12.5 }
+                        Text { text: Theme.osName(d.os) + "  ·  " + (d.addr || ""); color: Theme.dim; font.pixelSize: 13 }
                     }
                     Btn { id: pb; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: "Eşleştir"; onClicked: backend.call({ m: "pair.start", device: d.id }) }
                 }
@@ -141,6 +141,6 @@ Flickable {
         width: parent.width; height: 52
         Ico { id: hi; x: 18; anchors.verticalCenter: parent.verticalCenter; name: h.dir === "out" ? "go-up-symbolic" : "go-down-symbolic"; color: h.dir === "out" ? Theme.violet : Theme.blue }
         Text { anchors { left: hi.right; leftMargin: 14; right: ht.left; rightMargin: 14; verticalCenter: parent.verticalCenter } text: h.name || ""; textFormat: Text.PlainText; elide: Text.ElideMiddle; color: Theme.text; font.pixelSize: 14 }
-        Text { id: ht; anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } color: h.state === "done" ? Theme.dim : Theme.bad; font.pixelSize: 12.5; text: (h.state === "done" ? Theme.size(h.total) : "tamamlanmadı") + "  ·  " + Theme.ago(h.finished) }
+        Text { id: ht; anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } color: h.state === "done" ? Theme.dim : Theme.bad; font.pixelSize: 13; text: (h.state === "done" ? Theme.size(h.total) : "tamamlanmadı") + "  ·  " + Theme.ago(h.finished) }
     }
 }

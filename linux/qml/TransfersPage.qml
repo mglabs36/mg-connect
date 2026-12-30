@@ -40,8 +40,8 @@ Item {
                 Column {
                     anchors { left: i.right; leftMargin: 16; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
                     spacing: 2
-                    Text { width: parent.width; elide: Text.ElideMiddle; text: hr.h.name || ""; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 14.5; font.weight: Font.Medium }
-                    Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 12.5
+                    Text { width: parent.width; elide: Text.ElideMiddle; text: hr.h.name || ""; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 15; font.weight: Font.Medium }
+                    Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 13
                         text: hr.h.peer + "  ·  " + Theme.size(hr.h.total) + "  ·  " + Theme.ago(hr.h.finished) + (hr.h.state === "done" ? "" : "  ·  " + (hr.h.err || ({ cancelled: "İptal edildi", rejected: "Kabul edilmedi" })[hr.h.state] || "Tamamlanmadı")) }
                 }
             }
@@ -58,7 +58,7 @@ Item {
                 width: ListView.view.width; height: 42
                 Text { anchors { left: parent.left; right: tm.left; rightMargin: 12; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 14
                     text: l.name + ": " + (({ connected: "bağlandı", disconnected: "bağlantı kesildi", paired: "eşleşti", unpaired: "eşleştirme kaldırıldı", command: "komut istedi, " + l.text, power: "güç işlemi istedi", text: "metin gönderdi" })[l.kind] || l.kind) }
-                Text { id: tm; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: new Date(l.time * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat); color: Theme.dim; font.pixelSize: 12.5 }
+                Text { id: tm; anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: new Date(l.time * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat); color: Theme.dim; font.pixelSize: 13 }
             }
         }
     }

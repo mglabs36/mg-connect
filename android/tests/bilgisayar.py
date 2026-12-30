@@ -55,8 +55,7 @@ iste(m="send", device=tel, items=[{"path": "/tmp/Rapor 2026.pdf"}]); time.sleep(
 e = bekle("transfer.end", 60); assert e["state"] == "done", e; time.sleep(3)
 h = adb("shell", "sha256sum '/sdcard/Download/MG Connect/Rapor 2026.pdf'").split(); assert h and h[0] == hashlib.sha256(open("/tmp/Rapor 2026.pdf", "rb").read()).hexdigest(), h; print("dosya İndirilenler'e eksiksiz geldi")
 # Telefondan bilgisayara, paylaş menüsünden
-adb("shell", "cp '/sdcard/Download/MG Connect/Rapor 2026.pdf' /sdcard/Download/tatil.pdf"); adb("shell", "content call --uri content://media --method scan_file --arg /sdcard/Download/tatil.pdf"); time.sleep(2)
-q = adb("shell", "content query --uri content://media/external/downloads --projection _id:_display_name"); i = re.search(r"_id=(\d+), _display_name=tatil", q); assert i, q
+q = adb("shell", "content query --uri content://media/external/downloads --projection _id:_display_name"); i = re.search(r"_id=(\d+), _display_name=Rapor", q); assert i, q
 adb("shell", f"am start -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM content://media/external/downloads/{i[1]} --grant-read-uri-permission -n {P}/com.mgconnect.app.MainActivity"); time.sleep(2); cek("gonder"); bas("Fedora KDE")
 s = bekle("prompt")["prompt"]; iste(m="prompt.answer", answer={"id": s["id"], "ok": True}); e = bekle("transfer.end", 60); assert e["state"] == "done", e
 assert open(e["path"], "rb").read() == open("/tmp/Rapor 2026.pdf", "rb").read(); print("telefondan gelen dosya eksiksiz")

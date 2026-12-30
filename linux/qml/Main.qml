@@ -59,7 +59,7 @@ ApplicationWindow {
                         background: Rectangle { radius: 13; color: nav.on ? Theme.a(Theme.blue, .16) : nav.hovered ? Theme.a(Theme.text, .05) : "transparent"; border.width: nav.visualFocus ? 2 : 0; border.color: Theme.blue; Behavior on color { ColorAnimation { duration: 140 } } }
                         contentItem: Item {
                             Ico { id: ni; x: side.small ? (parent.width - 20) / 2 : 14; anchors.verticalCenter: parent.verticalCenter; name: modelData[2]; color: nav.on ? Theme.blue : Theme.dim }
-                            Text { visible: !side.small; anchors { left: ni.right; leftMargin: 13; verticalCenter: parent.verticalCenter } text: nav.text; color: nav.on ? Theme.text : Theme.dim; font.pixelSize: 14.5; font.weight: nav.on ? Font.DemiBold : Font.Medium }
+                            Text { visible: !side.small; anchors { left: ni.right; leftMargin: 13; verticalCenter: parent.verticalCenter } text: nav.text; color: nav.on ? Theme.text : Theme.dim; font.pixelSize: 15; font.weight: nav.on ? Font.DemiBold : Font.Medium }
                             Rectangle { visible: modelData[0] === "transfers" && win.activeN > 0; anchors { right: parent.right; rightMargin: side.small ? 4 : 12; verticalCenter: parent.verticalCenter; verticalCenterOffset: side.small ? -10 : 0 } width: 20; height: 20; radius: 10; color: Theme.blue
                                 Text { anchors.centerIn: parent; text: win.activeN; color: Theme.dark ? "#0a0c15" : "#ffffff"; font.pixelSize: 11; font.weight: Font.Bold } }
                         }

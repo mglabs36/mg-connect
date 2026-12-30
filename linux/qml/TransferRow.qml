@@ -19,7 +19,7 @@ Card {
             spacing: 3
             Text { width: parent.width; text: r.t.name || ""; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 15; font.weight: Font.DemiBold; elide: Text.ElideMiddle }
             Text {
-                width: parent.width; color: r.t.state === "failed" ? Theme.bad : Theme.dim; font.pixelSize: 12.5; elide: Text.ElideRight; textFormat: Text.PlainText
+                width: parent.width; color: r.t.state === "failed" ? Theme.bad : Theme.dim; font.pixelSize: 13; elide: Text.ElideRight; textFormat: Text.PlainText
                 text: {
                     const t = r.t, w = (r.out ? t.peer + " cihazına" : t.peer + " cihazından")
                     switch (t.state) {
@@ -52,7 +52,7 @@ Card {
         Text {
             id: stat
             anchors { right: parent.right; bottom: parent.bottom }
-            color: Theme.text; font.pixelSize: 12.5; font.weight: Font.Medium; font.features: { "tnum": 1 }
+            color: Theme.text; font.pixelSize: 13; font.weight: Font.Medium; font.features: { "tnum": 1 }
             text: "%" + Math.floor(r.t.total > 0 ? r.t.done * 100 / r.t.total : 0) + (r.live ? "  ·  " + Theme.size(r.t.speed) + "/sn  ·  " + Theme.eta(r.t.eta) : "")
         }
     }

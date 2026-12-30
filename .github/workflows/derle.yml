@@ -67,7 +67,7 @@ jobs:
         with: { api-level: 35, arch: x86_64, target: google_apis, profile: pixel_7, disable-animations: true, script: "bash android/tests/dene.sh android/app/build/outputs/apk/debug/app-debug.apk /tmp/mgc-cli build/s35" }
       - name: Görüntüler
         if: always() && github.ref != 'refs/heads/main'
-        run: sudo apt-get install -y -qq imagemagick >/dev/null; bash linux/tests/goster.sh build/s29; for f in build/s35/*.png; do mv "$f" "${f%.png}-35.png"; done; bash linux/tests/goster.sh build/s35
+        run: (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick) >/dev/null 2>&1; for f in build/s35/*.png; do [ -f "$f" ] && mv "$f" "${f%.png}-35.png"; done; bash linux/tests/goster.sh build/s29; bash linux/tests/goster.sh build/s35
   ios:
     # Zipa'nın kullandığı makineyle aynı: burada geçen derleme Zipa'da da geçer
     runs-on: macos-26-intel
@@ -84,6 +84,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
       - run: |
           export DEVELOPER_DIR="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)/Contents/Developer"
           brew install -q xcodegen; bash ios/dene.sh
