@@ -68,6 +68,26 @@ jobs:
       - name: Görüntüler
         if: always() && github.ref != 'refs/heads/main'
         run: (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick) >/dev/null 2>&1; for f in build/s35/*.png; do [ -f "$f" ] && mv "$f" "${f%.png}-35.png"; done; bash linux/tests/goster.sh build/s29; bash linux/tests/goster.sh build/s35
+  zipa-apk:
+    # APK'yı Zipa'nın kendi betiğiyle, onun makinesinde ve Go ayrıca kurulmadan derler, sonra o APK'yı dener
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zipa gibi derle
+        run: |
+          git clone -q --depth 1 https://github.com/mglabs36/zipa-derle /tmp/zd; mkdir -p /tmp/p/kaynak; git archive HEAD | tar -x -C /tmp/p/kaynak
+          echo '{"tur":"XcodeGen","kok":"ios","hedef":"MGConnect","apkKok":"android","apkModul":"app","apk":{"ad":"MG Connect","kimlik":"com.mglabs.mgconnect","surum":"0.1.1","kod":2,"adres":""}}' > /tmp/p/zipa.json
+          (cd /tmp/p && zip -qr /tmp/proje.zip .); command -v go || echo "Go PATH'te yok"
+          bash /tmp/zd/apk.sh /tmp/proje.zip /tmp/cikti > /tmp/gunluk.txt 2>&1 || { grep -nE 'HATA|error|went wrong' /tmp/gunluk.txt | head -30; tail -60 /tmp/gunluk.txt; exit 1; }
+          tail -8 /tmp/gunluk.txt; unzip -l /tmp/cikti/sonuc.zip; mkdir -p build; unzip -qo /tmp/cikti/sonuc.zip -d build/zipa; cat build/zipa/apk.json || true
+          B=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); K=$HOME/.android/debug.keystore; [ -f "$K" ] || keytool -genkeypair -keystore "$K" -storepass android -keypass android -alias androiddebugkey -dname CN=dene -keyalg RSA -validity 1000
+          "$B/zipalign" -P 16 -f 4 build/zipa/uygulama.apk build/z.apk; "$B/apksigner" sign --ks "$K" --ks-pass pass:android build/z.apk; ls -lh build/z.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - run: cd core && go build -o /tmp/mgc-cli ./cmd/mgc-cli
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 29, arch: x86_64, profile: pixel_4, disable-animations: true, script: "bash android/tests/dene.sh build/z.apk /tmp/mgc-cli build/sz" }
   ios:
     # Zipa'nın kullandığı makineyle aynı: burada geçen derleme Zipa'da da geçer
     runs-on: macos-26-intel

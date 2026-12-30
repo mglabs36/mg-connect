@@ -6,6 +6,8 @@ OUT="$1"; API="$2"; shift 2
 K="$(cd "$(dirname "$0")/.." && pwd)/core"
 [ -d "$K" ] || { echo "HATA: core klasörü yok. Projenin tamamı gerekli, yalnızca android klasörü yetmez."; exit 1; }
 command -v go >/dev/null || export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"
+# GitHub'ın makinelerinde (Zipa da orada derler) Go araç klasöründe durabilir
+command -v go >/dev/null || for d in $(ls -d "${RUNNER_TOOL_CACHE:-/opt/hostedtoolcache}"/go/*/*/bin 2>/dev/null | sort -V); do export PATH="$d:$PATH"; done
 command -v go >/dev/null || { echo "HATA: Go kurulu değil (https://go.dev/dl)"; exit 1; }
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 NDK="${ANDROID_NDK_HOME:-$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -1)}"
