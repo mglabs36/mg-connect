@@ -1,8 +1,27 @@
 """dene.sh için: Fedora gibi davranan mgc-cli. Eşleşmeyi onaylar, telefon hazır olunca dosya yollar."""
-import json, os, subprocess, threading, time
+import filecmp, json, os, socket, subprocess, threading, time
 G = "/tmp/mgc-goruntu"; f = open("/tmp/bilgisayar.txt", "w")
-p = subprocess.Popen(["/tmp/mgc-cli", "-dir", f"/tmp/pc{os.getpid()}", "-name", "Fedora KDE", "-port", "47811", "-yes"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, "MGC_SCREEN": os.path.abspath("ekran.jpg")})
+p = subprocess.Popen(["/tmp/mgc-cli", "-dir", f"/tmp/pc{os.getpid()}", "-name", "Fedora KDE", "-port", "47811"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, "MGC_SCREEN": os.path.abspath("ekran.jpg")})
 def cagir(**k): p.stdin.write(json.dumps(k) + "\n"); p.stdin.flush()
+def var(a): return os.path.exists(f"{G}/{a}")
+def boru(a, b):
+    """Telefonun bağlantısını taşır; gönderme denemelerinde saniyede 10 MB ile sınırlar (vasat bir Wi-Fi)"""
+    try:
+        while v := a.recv(65536):
+            if var("deneme1"): time.sleep(len(v) / 10e6)
+            b.sendall(v)
+    except OSError: pass
+    for x in (a, b):
+        try: x.shutdown(socket.SHUT_RDWR)
+        except OSError: pass
+def vekil():
+    s = socket.create_server(("127.0.0.1", 47812))
+    while True:
+        a, _ = s.accept(); b = socket.create_connection(("127.0.0.1", 47811))
+        for x in ((a, b), (b, a)): threading.Thread(target=boru, args=x, daemon=True).start()
+threading.Thread(target=vekil, daemon=True).start()
+def onayla(s):
+    time.sleep(40 if var("deneme1") and not var("deneme2") else 1.5); cagir(m="prompt.answer", answer={"id": s["id"], "ok": True})
 def gonder(d):
     while not os.path.exists(G + "/gonder"): time.sleep(.5)
     cagir(m="send", device=d, items=[{"path": "/tmp/Rapor 2026.pdf"}])
@@ -13,7 +32,12 @@ for s in p.stdout:
     d = json.loads(s)
     if d.get("type") == "state": bagli.update({x["id"]: x["connected"] for x in d["state"]["devices"]})
     else: f.write(s); f.flush()
-    if d.get("type") == "transfer.end": print("AKTARIM:", d["name"], d["state"], "uygulama hâlâ arkada" if os.path.exists(G + "/gonder2") and not os.path.exists(G + "/arkada-bitti") else "", flush=True)
+    if d.get("type") == "prompt": print("SORU:", d["prompt"]["kind"], d["prompt"].get("text", ""), flush=True); threading.Thread(target=onayla, args=(d["prompt"],), daemon=True).start()
+    if d.get("type") == "transfer.end" and d["name"].startswith("Giden"):
+        n = d["name"][6]; ayni = d["state"] == "done" and filecmp.cmp(d["path"], "/tmp/" + d["name"], shallow=False)
+        print("AKTARIM GÖNDERME:", d["name"], d["state"], "içerik aynı" if ayni else "İÇERİK FARKLI", "uygulama arkada" if not var("one" + n) else "uygulama öne gelmişti", flush=True)
+        if ayni: open(f"{G}/alindi{n}", "w").close()
+    elif d.get("type") == "transfer.end": print("AKTARIM:", d["name"], d["state"], "uygulama hâlâ arkada" if os.path.exists(G + "/gonder2") and not os.path.exists(G + "/arkada-bitti") else "", flush=True)
     if d.get("type") == "paired":
         cagir(m="device.perms", device=d["device"], perms={k: True for k in ("commands", "power", "screen", "presenter", "clipboard")})
         cagir(m="settings", set={"commands": [{"id": "1", "name": "Yedek al", "cmd": "true", "confirm": True}]})

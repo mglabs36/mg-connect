@@ -13,7 +13,7 @@ final class Sinama: XCTestCase {
         for t in ["İzin Ver", "Allow", "OK"] where sb.buttons[t].waitForExistence(timeout: 2) { sb.buttons[t].tap() }
         bekle(app.staticTexts["MG Connect"].firstMatch); cek("bos")
         app.buttons["IP ile ekle"].tap()
-        let f = app.textFields["adres"]; bekle(f); f.tap(); f.typeText("127.0.0.1:47811")
+        let f = app.textFields["adres"]; bekle(f); f.tap(); f.typeText("127.0.0.1:47812")
         app.buttons["Bağlan"].firstMatch.tap()
         let onay = app.buttons["Kod aynı, eşleştir"]; bekle(onay, 30); cek("eslesme"); onay.tap()
         let izin = sb.buttons["İzin Ver"].firstMatch; if izin.waitForExistence(timeout: 12) { izin.tap() }
@@ -36,6 +36,18 @@ final class Sinama: XCTestCase {
         let evet = sb.buttons["Kabul et"].firstMatch; bekle(evet, 10, "bildirim düğmesi"); evet.tap(); sleep(8); print("DURUM kabulden sonra: \(app.state.rawValue)"); cek("arka")
         FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/arkada-bitti", contents: nil); sleep(3)
         app.activate(); sleep(2)
+        let gonder = app.buttons["Dosya ya da klasör gönder"]; app.buttons["Paylaş"].firstMatch.tap(); bekle(gonder)
+        // 1. Gönder, hemen çık; bilgisayar 40 saniye sonra kabul eder. 2. Gönderme sürerken çık.
+        for (no, bekleme) in [("1", 1), ("2", 6)] {
+            try "/tmp/Giden \(no).mov".write(toFile: "/tmp/mgc-goruntu/gonderilecek", atomically: true, encoding: .utf8)
+            FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/deneme\(no)", contents: nil)
+            gonder.tap(); sleep(UInt32(bekleme)); if no == "2" { cek("gonderiyor") }
+            XCUIDevice.shared.press(.home); let bas = Date(); print("DURUM gönderme \(no) çıkış: \(app.state.rawValue)")
+            while !FileManager.default.fileExists(atPath: "/tmp/mgc-goruntu/alindi\(no)"), Date().timeIntervalSince(bas) < 200 { sleep(2) }
+            print("DURUM gönderme \(no): \(Int(Date().timeIntervalSince(bas))) sn arkada, durum \(app.state.rawValue)")
+            XCTAssert(FileManager.default.fileExists(atPath: "/tmp/mgc-goruntu/alindi\(no)"), "arka planda gönderme \(no) bitmedi"); XCTAssertEqual(app.state.rawValue, 3)
+            sleep(2); cek("gonderildi\(no)"); FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/one\(no)", contents: nil); app.activate(); sleep(3)
+        }
         app.navigationBars.buttons.firstMatch.tap(); app.tabBars.buttons["Aktarımlar"].tap(); sleep(1); cek("aktarimlar")
         app.tabBars.buttons["Ayarlar"].tap(); sleep(1); cek("ayarlar")
         app.buttons["Siyah"].tap(); app.tabBars.buttons["Cihazlar"].tap(); sleep(1); cek("siyah")

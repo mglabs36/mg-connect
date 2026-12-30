@@ -56,7 +56,13 @@ struct PaylasSayfasi: View {
     @State private var hazirlanan = 0
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button { sec = true } label: { Label("Dosya ya da klasör gönder", systemImage: "paperplane.fill") }.buttonStyle(AnaDugme()).disabled(!d.connected)
+            Button {
+                #if DEBUG
+                // Simülatör sınaması dosya seçiciyi atlar, gönderme yolu aynıdır
+                if let y = try? String(contentsOfFile: "/tmp/mgc-goruntu/gonderilecek", encoding: .utf8) { c.gonder(d.id, [URL(fileURLWithPath: y)]); return }
+                #endif
+                sec = true
+            } label: { Label("Dosya ya da klasör gönder", systemImage: "paperplane.fill") }.buttonStyle(AnaDugme()).disabled(!d.connected)
                 .fileImporter(isPresented: $sec, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { r in if case .success(let l) = r { c.gonder(d.id, l) } }
             HStack(spacing: 10) {
                 PhotosPicker(selection: $foto, matching: .any(of: [.images, .videos]), preferredItemEncoding: .current) { Label(hazirlanan > 0 ? "Hazırlanıyor…" : "Fotoğraf", systemImage: "photo.on.rectangle") }.buttonStyle(YanDugme()).disabled(!d.connected || hazirlanan > 0)
