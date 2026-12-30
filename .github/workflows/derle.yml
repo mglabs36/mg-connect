@@ -41,3 +41,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "fedora-${{ matrix.surum }}", path: "build/rpm/RPMS/**/*.rpm\nbuild/sonuc/*", if-no-files-found: ignore }
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :app:assembleDebug :app:assembleRelease --console=plain
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with: { name: android-apk, path: android/app/build/outputs/apk/**/*.apk }

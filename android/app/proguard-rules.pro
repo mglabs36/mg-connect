@@ -1,0 +1,1 @@
+-keep class com.mgconnect.app.core.Native { *; }
