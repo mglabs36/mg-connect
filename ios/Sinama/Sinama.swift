@@ -51,7 +51,7 @@ final class Sinama: XCTestCase {
             sleep(2); cek("gonderildi\(no)"); FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/one\(no)", contents: nil); app.activate(); sleep(3)
         }
         app.navigationBars.buttons.firstMatch.tap(); app.tabBars.buttons["Aktarımlar"].tap(); sleep(1); cek("aktarimlar")
-        app.tabBars.buttons["Ayarlar"].tap(); sleep(1); cek("ayarlar")
+        app.tabBars.buttons["Ayarlar"].tap(); sleep(1); cek("ayarlar"); XCTAssertEqual(app.staticTexts["surum"].firstMatch.label, "MG Connect 7.8.9")
         app.buttons["Siyah"].tap(); app.tabBars.buttons["Cihazlar"].tap(); sleep(1); cek("siyah")
         app.tabBars.buttons["Ayarlar"].tap(); app.buttons["Açık"].tap(); app.tabBars.buttons["Cihazlar"].tap(); sleep(1); cek("acik")
         app.buttons["Kodumu göster"].tap(); sleep(2); cek("kod")

@@ -54,6 +54,15 @@ bas("Bilgi"); bas("Testi başlat"); time.sleep(9); cek("bilgi")
 iste(m="send", device=tel, items=[{"path": "/tmp/Rapor 2026.pdf"}]); time.sleep(2); cek("dosya"); bas("Kabul et")
 e = bekle("transfer.end", 60); assert e["state"] == "done", e; time.sleep(3)
 h = adb("shell", "sha256sum '/sdcard/Download/MG Connect/Rapor 2026.pdf'").split(); assert h and h[0] == hashlib.sha256(open("/tmp/Rapor 2026.pdf", "rb").read()).hexdigest(), h; print("dosya İndirilenler'e eksiksiz geldi")
+# Dosya doğrudan son yerine inmeli, uygulamanın alanından kopyalanmamalı
+assert ".mgconnect-parts" in adb("shell", "ls -a '/sdcard/Download/MG Connect'") and ".mgconnect-parts" not in adb("shell", f"ls -a /sdcard/Android/data/{P}/files/gelen"), "kopyalayarak alıyor"; print("kopyasız indi")
+if os.environ.get("BUYUK"):
+    # Boş alanın yarısından büyük dosya: iki kat yer gerekseydi sığmazdı
+    bos = iste(m="remote", device=tel, method="info.get")["free"]; n = int(bos * .6)
+    with open("/tmp/Buyuk film.mkv", "wb") as f: f.truncate(n); f.write(os.urandom(5_000_000)); f.truncate(n)
+    iste(m="send", device=tel, items=[{"path": "/tmp/Buyuk film.mkv"}]); time.sleep(2); bas("Kabul et"); e = bekle("transfer.end", 400); assert e["state"] == "done", e
+    time.sleep(3); b = adb("shell", "stat -c %s '/sdcard/Download/MG Connect/Buyuk film.mkv'").strip(); assert int(b) == n, b
+    print(f"boş alan {bos / 1e9:.1f} GB iken {n / 1e9:.1f} GB dosya sığdı"); adb("shell", "rm '/sdcard/Download/MG Connect/Buyuk film.mkv'"); os.remove("/tmp/Buyuk film.mkv")
 # Telefondan bilgisayara, paylaş menüsünden
 q = adb("shell", "content query --uri content://media/external/downloads --projection _id:_display_name"); i = re.search(r"_id=(\d+), _display_name=Rapor", q); assert i, q
 adb("shell", f"am start -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM content://media/external/downloads/{i[1]} --grant-read-uri-permission -n {P}/com.mgconnect.app.MainActivity"); time.sleep(2); cek("gonder"); bas("Fedora KDE")
@@ -65,5 +74,7 @@ assert next(d for d in durum["devices"] if d["id"] == tel)["connected"], "arka p
 adb("shell", "am", "start", "-n", f"{P}/com.mgconnect.app.MainActivity"); time.sleep(2); bas("İzinler", kaydir=False); bas("Telefon bildirimlerini alma"); time.sleep(2); adb("shell", "input", "keyevent", "HOME"); time.sleep(1)
 adb("shell", "cmd notification post -S bigtext -t 'Deneme başlığı' etiket 'Bildirim metni'"); n = bekle("notif"); print("bildirim", n["title"], "/", n["text"]); assert n["title"] == "Deneme başlığı"
 adb("shell", "am", "start", "-n", f"{P}/com.mgconnect.app.MainActivity"); time.sleep(1); adb("shell", "input", "keyevent", "BACK"); time.sleep(1); bas("Aktarımlar"); cek("aktarimlar"); bas("Ayarlar"); cek("ayarlar")
+v = re.search(r"versionName=(\S+)", adb("shell", "dumpsys", "package", P))[1]; adb("shell", "input", "swipe", "500", "1500", "500", "200", "150"); adb("shell", "input", "swipe", "500", "1500", "500", "200", "150"); time.sleep(1); assert var("MG Connect " + v), v; print("ekrandaki sürüm doğru:", v)
+for _ in range(3): adb("shell", "input", "swipe", "500", "600", "500", "1700", "150")
 bas("Gerçek siyah"); bas("Cihazlar"); cek("siyah"); bas("Ayarlar"); bas("Açık"); bas("Cihazlar"); cek("acik")
 print("Android sınaması tamam"); p.kill()

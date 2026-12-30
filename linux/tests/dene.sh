@@ -18,5 +18,7 @@ python3 "$(dirname "$0")/telefon.py" "$CLI" "$P" "$O"
 kill $A; wait $A 2>/dev/null || true
 echo "== Ekran görüntüleri"
 ( "$CLI" -dir /tmp/telefon -name "Mahsun'un iPhone'u" -os ios -yes < /dev/null > /dev/null 2>&1 & echo $! > /tmp/cli.pid )
-sleep 1; MGC_SHOTS="$O" timeout 60 mg-connect >> "$O/uygulama.txt" 2>&1; kill "$(cat /tmp/cli.pid)"
+printf 'Name: mg-connect\nVersion:        9.9.9\n' > /tmp/yeni.spec
+sleep 1; MGC_UPDATE_URL=file:///tmp/yeni.spec MGC_SHOTS="$O" timeout 60 mg-connect >> "$O/uygulama.txt" 2>&1; kill "$(cat /tmp/cli.pid)"
 ls "$O"; if grep -E 'qrc:.*(Error|error|undefined|Cannot|Unable|is not)' "$O/uygulama.txt"; then echo "Arayüzde hata var"; exit 1; fi
+grep -rqs "notifiedVersion=9.9.9" "$HOME/.config" && echo "yeni sürüm bulundu"

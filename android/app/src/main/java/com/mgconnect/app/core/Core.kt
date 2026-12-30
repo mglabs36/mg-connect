@@ -70,7 +70,7 @@ object Core {
         val base = a.getExternalFilesDir(null) ?: a.filesDir
         val cfg = buildJsonObject {
             put("dataDir", File(a.noBackupFilesDir, "mgc").path)
-            put("downloadDir", File(base, "gelen").apply { mkdirs() }.path); put("syncDir", File(base, "Eşitleme").path)
+            put("downloadDir", inbox.target().path); put("syncDir", File(base, "Eşitleme").path)
             put("name", Sys.Global.getString(a.contentResolver, Sys.Global.DEVICE_NAME) ?: Build.MODEL)
             put("os", "android"); put("model", "${Build.MANUFACTURER} ${Build.MODEL}")
             put("caps", JsonArray(listOf("info", "files", "text", "clipboard", "notif.send", "camera.send", "sync").map { JsonPrimitive(it) }))
@@ -125,6 +125,9 @@ object Core {
         events.tryEmit(o)
         Notices.on(app, o)
     }
+
+    /** Klasör ya da depolama izni değişince çağrılır. */
+    fun folderChanged() { scope.launch { val p = withContext(Dispatchers.IO) { inbox.target().path }; post("settings") { putJsonObject("set") { put("downloadDir", p) } } } }
 
     /** Başarısızsa CoreError atar. */
     suspend fun call(m: String, f: JsonObjectBuilder.() -> Unit = {}): JsonElement = withContext(io) {

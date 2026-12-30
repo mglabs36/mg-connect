@@ -1,6 +1,7 @@
 #pragma once
 #include <QHash>
 #include <QJSValue>
+#include <QNetworkAccessManager>
 #include <QObject>
 #include <QQuickImageProvider>
 #include <QSettings>
@@ -20,6 +21,8 @@ class Backend : public QObject {
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
     Q_PROPERTY(bool autostart READ autostart WRITE setAutostart NOTIFY autostartChanged)
+    Q_PROPERTY(QString newVersion READ newVersion NOTIFY newVersionChanged)
+    Q_PROPERTY(bool updateCheck READ updateCheck WRITE setUpdateCheck NOTIFY newVersionChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     Q_PROPERTY(QString cameraStream READ cameraStream NOTIFY cameraChanged)
     Q_PROPERTY(QString cameraName READ cameraName NOTIFY cameraChanged)
@@ -34,6 +37,9 @@ public:
     void setTheme(const QString &t);
     bool autostart() const;
     void setAutostart(bool on);
+    QString newVersion() const { return updateCheck() ? m_newVersion : QString(); }
+    bool updateCheck() const { return m_settings.value("updateCheck", true).toBool(); }
+    void setUpdateCheck(bool on);
     QString error() const { return m_error; }
     QString cameraStream() const { return m_stream; }
     QString cameraName() const { return m_streamName; }
@@ -47,6 +53,7 @@ public:
     Q_INVOKABLE void sendPending(const QString &device);
     Q_INVOKABLE void clearPending();
     Q_INVOKABLE void sendClipboard(const QString &device);
+    Q_INVOKABLE void openUpdate();
     Q_INVOKABLE void copyText(const QString &t);
     Q_INVOKABLE void openPath(const QString &path, bool folder);
     Q_INVOKABLE QString localPath(const QUrl &u) const { return u.toLocalFile(); }
@@ -63,6 +70,7 @@ Q_SIGNALS:
     void stateChanged();
     void themeChanged();
     void autostartChanged();
+    void newVersionChanged();
     void errorChanged();
     void cameraChanged();
     void cameraFrame();
@@ -75,6 +83,9 @@ Q_SIGNALS:
 private:
     void onEvent(const QJsonObject &e);
     void netChanged();
+    void checkUpdate();
+    QNetworkAccessManager *m_net = nullptr;
+    QString m_newVersion;
     QVariantMap m_state;
     QSettings m_settings;
     QString m_error, m_stream, m_streamName, m_lastClip;

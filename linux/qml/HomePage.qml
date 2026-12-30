@@ -34,6 +34,14 @@ Flickable {
             Btn { text: "QR ile eşleştir"; primary: true; ico: "view-barcode-qr"; onClicked: page.qr() }
         }
 
+        Card {
+            visible: backend.newVersion !== ""
+            width: parent.width; height: 68
+            color: Qt.tint(Theme.card, Theme.a(Theme.blue, .1))
+            Text { anchors { left: parent.left; leftMargin: 20; right: ub.left; rightMargin: 14; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: "MG Connect " + backend.newVersion + " çıktı"; color: Theme.text; font.pixelSize: 15; font.weight: Font.DemiBold }
+            Btn { id: ub; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: "Nasıl güncellenir"; ico: "folder-sync"; onClicked: backend.openUpdate() }
+        }
+
         Card { // hiç cihaz yokken
             visible: !page.paired.length
             width: parent.width; height: 210

@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
     var sharedText by mutableStateOf("")
     var pairLink by mutableStateOf("")
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val askStorage = registerForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) Core.folderChanged() }
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { pushClip() }
 
     override fun onCreate(b: Bundle?) {
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
         theme = themeOf(this)
         if (b == null) read(intent)
         if (Build.VERSION.SDK_INT >= 33 && b == null) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+        if (Build.VERSION.SDK_INT == 29 && b == null && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) askStorage.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         setContent {
             val dark = isDark(theme)
             LaunchedEffect(dark) {

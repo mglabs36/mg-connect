@@ -16,13 +16,16 @@
 #include <QJsonDocument>
 #include <QMimeData>
 #include <QNetworkInformation>
+#include <QNetworkReply>
 #include <QPainter>
 #include <QPointer>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QSvgRenderer>
 #include <QSysInfo>
 #include <QThreadPool>
 #include <QTimer>
+#include <QVersionNumber>
 
 static QByteArray take(char *p) { QByteArray b(p); MGCFree(p); return b; }
 
@@ -68,6 +71,7 @@ bool Backend::start() {
     connect(m_notifier, &Notifier::action, this, [this](const QString &kind, const QString &data, const QString &act) {
         if (kind == "prompt" && (act == "yes" || act == "no")) post({{"m", "prompt.answer"}, {"answer", QJsonObject{{"id", data}, {"ok", act == "yes"}}}});
         else if (kind == "prompt") Show();
+        else if (kind == "update") openUpdate();
         else if (kind == "file") openPath(data, act == "folder");
         else if (kind == "text" && act == "open") QDesktopServices::openUrl(QUrl(data));
         else if (kind == "text" && act == "copy") copyText(data);
@@ -115,8 +119,41 @@ bool Backend::start() {
     auto sys = QDBusConnection::systemBus();
     sys.connect("org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager", "org.freedesktop.NetworkManager", "StateChanged", wait, SLOT(start()));
     sys.connect("org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "PrepareForSleep", wait, SLOT(start()));
+    m_net = new QNetworkAccessManager(this);
+    auto *daily = new QTimer(this);
+    connect(daily, &QTimer::timeout, this, &Backend::checkUpdate);
+    daily->start(24 * 3600 * 1000);
+    QTimer::singleShot(qEnvironmentVariableIsSet("MGC_UPDATE_URL") ? 500 : 20000, this, &Backend::checkUpdate);
     return true;
 }
+
+// Yeni sürüm, deponun ana dalındaki RPM tarifinden öğrenilir. GitHub'a bu bilgisayar hakkında bilgi gönderilmez.
+void Backend::checkUpdate() {
+    if (!updateCheck()) return;
+    QNetworkRequest q(QUrl(qEnvironmentVariable("MGC_UPDATE_URL", "https://raw.githubusercontent.com/mglabs36/mg-connect/main/linux/packaging/mg-connect.spec")));
+    q.setTransferTimeout(15000);
+    auto *r = m_net->get(q);
+    connect(r, &QNetworkReply::finished, this, [this, r] {
+        r->deleteLater();
+        if (r->error() != QNetworkReply::NoError) return; // internet yoksa sessizce yarın denenir
+        static const QRegularExpression re("^Version:\\s*(\\d{1,4}(?:\\.\\d{1,4}){1,3})\\s*$", QRegularExpression::MultilineOption);
+        QString v = re.match(QString::fromUtf8(r->read(64 << 10))).captured(1);
+        if (v.isEmpty() || QVersionNumber::fromString(v) <= QVersionNumber::fromString(MGC_VERSION)) v.clear();
+        if (v != m_newVersion) { m_newVersion = v; Q_EMIT newVersionChanged(); }
+        if (!v.isEmpty() && m_settings.value("notifiedVersion").toString() != v) { // her sürüm bir kez bildirilir
+            m_settings.setValue("notifiedVersion", v);
+            m_notifier->show("update", "MG Connect " + v + " çıktı", QStringLiteral("Bu bilgisayarda %1 kurulu.").arg(MGC_VERSION), "update", "", {{"open", "Nasıl güncellenir"}}, false);
+        }
+    });
+}
+
+void Backend::setUpdateCheck(bool on) {
+    m_settings.setValue("updateCheck", on);
+    Q_EMIT newVersionChanged();
+    if (on) checkUpdate();
+}
+
+void Backend::openUpdate() { QDesktopServices::openUrl(QUrl("https://github.com/mglabs36/mg-connect/blob/main/docs/KURULUM.md#g%C3%BCncelleme")); }
 
 void Backend::netChanged() { post({{"m", "net.changed"}}); }
 

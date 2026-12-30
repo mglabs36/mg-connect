@@ -18,6 +18,12 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
+import android.Manifest
+import android.content.pm.PackageManager
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Environment
+import android.provider.DocumentsContract
 
 /** Gelen dosyaları telefonun genel klasörüne taşır, gidenleri çekirdeğe açar. */
 class Inbox(private val ctx: Context) {
@@ -27,6 +33,31 @@ class Inbox(private val ctx: Context) {
         set(v) = prefs.edit { putString("klasor", v?.toString()) }
     val folderName get() = folder?.let { u -> runCatching { DocumentFile.fromTreeUri(ctx, u)?.name }.getOrNull() } ?: "İndirilenler / MG Connect"
 
+    private val staging = File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "gelen")
+
+    /**
+     * Çekirdeğin yazacağı klasör. Olabiliyorsa dosya doğrudan son yerine iner, kopyalanmaz ve iki kat yer kaplamaz.
+     * Android o klasöre doğrudan yazdırmıyorsa (SD kart, bazı seçilmiş klasörler) önce uygulamanın alanına iner, sonra taşınır.
+     */
+    fun target(): File {
+        val u = folder
+        val d = if (u == null) File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "MG Connect") else runCatching {
+            DocumentsContract.getTreeDocumentId(u).takeIf { it.startsWith("primary:") }?.let { File(Environment.getExternalStorageDirectory(), it.removePrefix("primary:")) }
+        }.getOrNull()
+        if (d != null && writable(d)) { File(staging, ".mgconnect-parts").deleteRecursively(); return d }
+        return staging.apply { mkdirs() }
+    }
+    private fun writable(d: File): Boolean {
+        if (Build.VERSION.SDK_INT == 29 && ctx.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) return false
+        return runCatching {
+            val p = File(d, ".mgconnect-parts").apply { mkdirs() }
+            val a = File(p, "deneme-${System.nanoTime()}.part")
+            val b = File(d, a.name)
+            a.writeText("x")
+            (a.renameTo(b) && b.readText() == "x").also { a.delete(); b.delete() }
+        }.getOrDefault(false)
+    }
+
     fun mime(name: String) = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
     fun opened(transfer: String): Uri? = prefs.getString("d:$transfer", null)?.toUri()
 
@@ -35,6 +66,12 @@ class Inbox(private val ctx: Context) {
         val f = File(o.str("path"))
         val rel = o.str("name")
         if (!f.isFile) return
+        val t = o.str("transfer")
+        if (!f.path.startsWith(staging.path + File.separator)) {
+            // Zaten yerinde: yalnızca telefonun dosya listesine eklenir
+            MediaScannerConnection.scanFile(ctx, arrayOf(f.path), null) { _, u -> if (u != null) remember(t, u) }
+            return
+        }
         val u = try {
             toTree(f, rel) ?: toDownloads(f, rel)
         } catch (e: Exception) {
@@ -42,7 +79,10 @@ class Inbox(private val ctx: Context) {
             return
         }
         f.delete()
-        val t = o.str("transfer")
+        remember(t, u)
+    }
+
+    @Synchronized private fun remember(t: String, u: Uri) {
         val keys = (prefs.getString("dl", "") ?: "").split(",").filter { it.isNotEmpty() && it != t } + t
         prefs.edit { putString("d:$t", u.toString()); putString("dl", keys.takeLast(200).joinToString(",")); keys.dropLast(200).forEach { remove("d:$it") } }
     }

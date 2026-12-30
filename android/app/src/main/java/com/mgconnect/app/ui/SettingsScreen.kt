@@ -57,6 +57,7 @@ fun SettingsScreen(act: MainActivity, st: State, p: PaddingValues) {
         if (u != null) {
             act.contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             Core.inbox.folder = u
+            Core.folderChanged()
             folder = Core.inbox.folderName
         }
     }
@@ -109,6 +110,7 @@ fun SettingsScreen(act: MainActivity, st: State, p: PaddingValues) {
                 }
             }
         }
-        item { Dim("MG Connect ${st.self.version}") }
+        // Zipa derlerken başka sürüm verebilir, kurulu uygulamanın kendi bilgisi okunur
+        item { Dim("MG Connect ${act.packageManager.getPackageInfo(act.packageName, 0).versionName}") }
     }
 }

@@ -9,7 +9,7 @@ sudo dnf install git rpm-build cmake ninja-build gcc-c++ golang desktop-file-uti
   'cmake(Qt6Core)' 'cmake(Qt6Quick)' 'cmake(Qt6QuickControls2)' 'cmake(Qt6Widgets)' 'cmake(Qt6DBus)' 'cmake(Qt6Network)' 'cmake(Qt6Svg)' 'cmake(KF6GuiAddons)'
 git clone https://github.com/mglabs36/mg-connect && cd mg-connect
 bash linux/packaging/rpm.sh
-sudo dnf install build/rpm/RPMS/x86_64/mg-connect-0.1.1-1.*.x86_64.rpm
+sudo dnf install build/rpm/RPMS/x86_64/mg-connect-0.1.3-1.*.x86_64.rpm
 ```
 
 Derlemeden kurmak için: GitHub'da **Actions**, son başarılı **Derle ve dene**, **Artifacts** altında `fedora-45`. İndirmek için GitHub'a giriş gerekir.
@@ -21,6 +21,20 @@ sudo firewall-cmd --reload
 sudo firewall-cmd --permanent --add-service=mg-connect --add-service=mdns
 sudo firewall-cmd --reload
 ```
+
+### Güncelleme
+
+Yeni sürüm çıkınca uygulama haber verir. Güncellemek için, ilk kurulumda indirdiğin klasörde:
+
+```bash
+cd mg-connect
+git pull
+rm -rf build/rpm
+bash linux/packaging/rpm.sh
+sudo dnf install build/rpm/RPMS/x86_64/mg-connect-*.rpm
+```
+
+Sonra sistem tepsisinden MG Connect'ten çıkıp yeniden aç. Eşleştirmeler ve ayarlar korunur.
 
 - **Otomatik başlatma:** Ayarlar > Oturum açılınca başlat.
 - **Dolphin:** dosyaya sağ tıkla, **MG Connect ile gönder**.

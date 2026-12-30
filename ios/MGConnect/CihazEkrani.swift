@@ -306,7 +306,7 @@ struct Ayarlar: View {
                     Kart { Bolum("İzinler"); Not("Cihazlar bulunmuyorsa Yerel Ağ izni açık olmalı."); Button("iPhone ayarlarını aç") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }.buttonStyle(YanDugme()) }
                     if Cekirdek.grup == nil { Kart { Bolum("Paylaş menüsü"); Not("Bu kurulumda App Groups izni yok, bu yüzden paylaş menüsündeki MG Connect dosya aktaramaz. “Birlikte aç” ve uygulama içinden gönderme çalışır.") } }
                     if !c.durum.log.isEmpty { Kart { Bolum("Bağlantı geçmişi"); ForEach(Array(c.durum.log.suffix(12).reversed().enumerated()), id: \.offset) { _, l in HStack { Text("\(l.name), \(["connected": "bağlandı", "disconnected": "koptu", "paired": "eşleşti", "unpaired": "eşleştirme kaldırıldı", "text": "metin gönderdi"][l.kind] ?? l.kind)"); Spacer(); Text(Date(timeIntervalSince1970: TimeInterval(l.time)), format: .dateTime.day().month().hour().minute()).foregroundStyle(.secondary) }.font(.footnote) } } }
-                    Not("MG Connect \(k.version)").frame(maxWidth: .infinity)
+                    Not("MG Connect \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? k.version)").accessibilityIdentifier("surum").frame(maxWidth: .infinity)
                 }.padding(18)
             }.background(Zemin()).navigationTitle("Ayarlar").scrollDismissesKeyboard(.interactively)
         }.onAppear { ad = k.name; klasor = c.klasorAdi }.onChange(of: k.name) { _, n in ad = n }

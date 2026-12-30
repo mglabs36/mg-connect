@@ -43,6 +43,7 @@ Flickable {
         Section {
             title: "Çalışma"
             Toggle { text: "Oturum açılınca başlat"; note: "Sistem tepsisinde arka planda çalışır"; value: backend.autostart; onChanged: v => backend.autostart = v }
+            Toggle { text: "Yeni sürüm çıkınca haber ver"; note: "Günde bir kez GitHub'daki sürüm numarasına bakar"; value: backend.updateCheck; onChanged: v => backend.updateCheck = v }
         }
         Section {
             title: "Klasörler"

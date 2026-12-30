@@ -76,7 +76,7 @@ jobs:
       - name: Zipa gibi derle
         run: |
           git clone -q --depth 1 https://github.com/mglabs36/zipa-derle /tmp/zd; mkdir -p /tmp/p/kaynak; git archive HEAD | tar -x -C /tmp/p/kaynak
-          echo '{"tur":"XcodeGen","kok":"ios","hedef":"MGConnect","apkKok":"android","apkModul":"app","apk":{"ad":"MG Connect","kimlik":"com.mglabs.mgconnect","surum":"0.1.1","kod":2,"adres":""}}' > /tmp/p/zipa.json
+          echo '{"tur":"XcodeGen","kok":"ios","hedef":"MGConnect","apkKok":"android","apkModul":"app","apk":{"ad":"MG Connect","kimlik":"com.mglabs.mgconnect","surum":"7.8.9","kod":2,"adres":""}}' > /tmp/p/zipa.json
           (cd /tmp/p && zip -qr /tmp/proje.zip .); command -v go || echo "Go PATH'te yok"
           bash /tmp/zd/apk.sh /tmp/proje.zip /tmp/cikti > /tmp/gunluk.txt 2>&1 || { grep -nE 'HATA|error|went wrong' /tmp/gunluk.txt | head -30; tail -60 /tmp/gunluk.txt; exit 1; }
           tail -8 /tmp/gunluk.txt; unzip -l /tmp/cikti/sonuc.zip; mkdir -p build; unzip -qo /tmp/cikti/sonuc.zip -d build/zipa; cat build/zipa/apk.json || true
@@ -87,7 +87,7 @@ jobs:
         with: { go-version: stable, cache: false }
       - run: cd core && go build -o /tmp/mgc-cli ./cmd/mgc-cli
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 29, arch: x86_64, profile: pixel_4, disable-animations: true, script: "bash android/tests/dene.sh build/z.apk /tmp/mgc-cli build/sz" }
+        with: { api-level: 29, arch: x86_64, profile: pixel_4, disable-animations: true, script: "BUYUK=1 bash android/tests/dene.sh build/z.apk /tmp/mgc-cli build/sz" }
   ios:
     # Zipa'nın kullandığı makineyle aynı: burada geçen derleme Zipa'da da geçer
     runs-on: macos-26-intel
