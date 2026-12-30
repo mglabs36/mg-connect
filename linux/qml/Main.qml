@@ -48,7 +48,7 @@ ApplicationWindow {
                     Text { id: nm; visible: !side.small; text: "MG Connect"; color: Theme.text; font.pixelSize: 18; font.weight: Font.Bold; height: 32; verticalAlignment: Text.AlignVCenter }
                 }
                 Repeater {
-                    model: [["home", "Cihazlarım", "smartphone-symbolic"], ["transfers", "Aktarımlar", "folder-download-symbolic"], ["settings", "Ayarlar", "configure-symbolic"]]
+                    model: [["home", "Cihazlarım", "smartphone"], ["transfers", "Aktarımlar", "folder-download"], ["settings", "Ayarlar", "configure"]]
                     AbstractButton {
                         id: nav
                         readonly property bool on: win.page === modelData[0] || (win.page === "device" && modelData[0] === "home")

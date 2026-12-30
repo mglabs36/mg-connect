@@ -16,7 +16,7 @@ final class Sinama: XCTestCase {
         let f = app.textFields["adres"]; bekle(f); f.tap(); f.typeText("127.0.0.1:47811")
         app.buttons["Bağlan"].firstMatch.tap()
         let onay = app.buttons["Kod aynı, eşleştir"]; bekle(onay, 30); cek("eslesme"); onay.tap()
-        let kart = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Fedora'")).firstMatch; bekle(kart, 30)
+        let kart = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Fedora'")).firstMatch; bekle(kart, 30)
         sleep(4); cek("ana"); kart.tap()
         bekle(app.buttons["Kumanda"]); cek("paylas")
         app.buttons["Kumanda"].tap(); bekle(app.staticTexts["Deneme Parçası"], 15); cek("kumanda")

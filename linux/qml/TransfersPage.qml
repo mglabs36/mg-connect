@@ -36,7 +36,7 @@ Item {
                 width: ListView.view.width; height: 66
                 hoverable: openable
                 onClicked: backend.openPath(h.path, true)
-                Ico { id: i; x: 20; anchors.verticalCenter: parent.verticalCenter; name: hr.h.dir === "out" ? "go-up-symbolic" : "go-down-symbolic"; color: hr.h.state !== "done" ? Theme.bad : hr.h.dir === "out" ? Theme.violet : Theme.blue }
+                Ico { id: i; x: 20; anchors.verticalCenter: parent.verticalCenter; name: hr.h.dir === "out" ? "go-up" : "go-down"; color: hr.h.state !== "done" ? Theme.bad : hr.h.dir === "out" ? Theme.violet : Theme.blue }
                 Column {
                     anchors { left: i.right; leftMargin: 16; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
                     spacing: 2

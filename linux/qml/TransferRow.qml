@@ -12,7 +12,7 @@ Card {
         Rectangle {
             id: ic
             width: 38; height: 38; radius: 12; color: Theme.raised
-            Ico { anchors.centerIn: parent; name: r.t.kind === "sync" ? "folder-sync-symbolic" : r.out ? "go-up-symbolic" : "go-down-symbolic"; color: r.out ? Theme.violet : Theme.blue }
+            Ico { anchors.centerIn: parent; name: r.t.kind === "sync" ? "folder-sync" : r.out ? "go-up" : "go-down"; color: r.out ? Theme.violet : Theme.blue }
         }
         Column {
             anchors { left: ic.right; leftMargin: 14; right: btns.left; rightMargin: 12; top: parent.top }
@@ -40,9 +40,9 @@ Card {
             id: btns
             anchors { right: parent.right; top: parent.top }
             spacing: 6
-            Btn { flat: true; visible: ["active", "queued", "waiting"].includes(r.t.state); ico: "media-playback-pause-symbolic"; Accessible.name: "Duraklat"; onClicked: backend.call({ m: "transfer.pause", id: r.t.id }) }
-            Btn { flat: true; visible: r.t.state === "paused"; ico: "media-playback-start-symbolic"; Accessible.name: "Sürdür"; onClicked: backend.call({ m: "transfer.resume", id: r.t.id }) }
-            Btn { flat: true; visible: ["active", "queued", "waiting", "paused", "offered"].includes(r.t.state); ico: "window-close-symbolic"; Accessible.name: "İptal et"; onClicked: backend.call({ m: "transfer.cancel", id: r.t.id }) }
+            Btn { flat: true; visible: ["active", "queued", "waiting"].includes(r.t.state); ico: "media-playback-pause"; Accessible.name: "Duraklat"; onClicked: backend.call({ m: "transfer.pause", id: r.t.id }) }
+            Btn { flat: true; visible: r.t.state === "paused"; ico: "media-playback-start"; Accessible.name: "Sürdür"; onClicked: backend.call({ m: "transfer.resume", id: r.t.id }) }
+            Btn { flat: true; visible: ["active", "queued", "waiting", "paused", "offered"].includes(r.t.state); ico: "window-close"; Accessible.name: "İptal et"; onClicked: backend.call({ m: "transfer.cancel", id: r.t.id }) }
         }
         Bar {
             anchors { left: parent.left; right: stat.left; rightMargin: 16; bottom: parent.bottom; bottomMargin: 4 }

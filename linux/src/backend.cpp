@@ -11,7 +11,6 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
-#include <QIcon>
 #include <QJSEngine>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -20,6 +19,7 @@
 #include <QPainter>
 #include <QPointer>
 #include <QStandardPaths>
+#include <QSvgRenderer>
 #include <QSysInfo>
 #include <QThreadPool>
 #include <QTimer>
@@ -301,9 +301,11 @@ QPixmap IconProvider::requestPixmap(const QString &id, QSize *size, const QSize 
     int s = req.width() > 0 ? req.width() : 24;
     QString name = id.section('/', 0, 0);
     QColor c("#" + id.section('/', 1, 1));
-    QPixmap p = QIcon::fromTheme(name).pixmap(QSize(s, s), 1.0);
-    if (p.isNull()) { p = QPixmap(s, s); p.fill(Qt::transparent); }
+    QPixmap p(s, s);
+    p.fill(Qt::transparent);
     QPainter q(&p);
+    q.setRenderHint(QPainter::Antialiasing);
+    QSvgRenderer(":/qt/qml/MGConnect/data/ico/" + name + ".svg").render(&q);
     q.setCompositionMode(QPainter::CompositionMode_SourceIn);
     q.fillRect(p.rect(), c);
     q.end();

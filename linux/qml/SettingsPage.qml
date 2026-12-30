@@ -65,7 +65,7 @@ Flickable {
                         Text { text: c.name || ""; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 14 }
                         Text { width: parent.width; elide: Text.ElideRight; text: c.cmd || ""; textFormat: Text.PlainText; color: Theme.dim; font.family: "monospace"; font.pixelSize: 12 } }
                     Text { text: c.confirm ? "onay ister" : "onaysız"; color: c.confirm ? Theme.dim : Theme.warn; font.pixelSize: 12 }
-                    Btn { ico: "edit-delete-symbolic"; flat: true; Accessible.name: "Sil"; onClicked: page.set({ commands: page.s.commands.filter((x, i) => i !== index) }) }
+                    Btn { ico: "edit-delete"; flat: true; Accessible.name: "Sil"; onClicked: page.set({ commands: page.s.commands.filter((x, i) => i !== index) }) }
                 }
             }
             RowLayout { width: parent.width; spacing: 8

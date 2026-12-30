@@ -104,7 +104,7 @@ private:
     Backend *m_b;
 };
 
-// Simge temasındaki simgeleri istenen renge boyayarak verir: image://ico/ad/RRGGBB
+// Uygulamanın kendi simgelerini istenen renge boyayarak verir: image://ico/ad/RRGGBB
 class IconProvider : public QQuickImageProvider {
 public:
     IconProvider() : QQuickImageProvider(QQuickImageProvider::Pixmap) {}

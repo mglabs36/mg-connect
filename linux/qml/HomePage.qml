@@ -30,8 +30,8 @@ Flickable {
                 text: "Cihazlarım"
                 note: page.online ? page.online + " cihaz bağlı" : page.paired.length ? "Bağlı cihaz yok. Aynı ağa giren cihaz kendiliğinden bağlanır." : "Telefonunu ekleyerek başla"
             }
-            Btn { text: "IP ile ekle"; ico: "network-wired-symbolic"; onClicked: page.manual() }
-            Btn { text: "QR ile eşleştir"; primary: true; ico: "view-barcode-qr-symbolic"; onClicked: page.qr() }
+            Btn { text: "IP ile ekle"; ico: "network-wired"; onClicked: page.manual() }
+            Btn { text: "QR ile eşleştir"; primary: true; ico: "view-barcode-qr"; onClicked: page.qr() }
         }
 
         Card { // hiç cihaz yokken
@@ -86,8 +86,8 @@ Flickable {
                     Row {
                         anchors { left: parent.left; leftMargin: 16; bottom: parent.bottom; bottomMargin: 16 }
                         spacing: 8
-                        Btn { text: "Dosya gönder"; ico: "document-send-symbolic"; enabled: !!dc.d.connected; onClicked: win.pickFor(dc.d.id) }
-                        Btn { ico: "edit-paste-symbolic"; ToolTip.text: "Panoyu gönder"; ToolTip.visible: hovered; enabled: !!dc.d.connected; onClicked: backend.sendClipboard(dc.d.id) }
+                        Btn { text: "Dosya gönder"; ico: "document-send"; enabled: !!dc.d.connected; onClicked: win.pickFor(dc.d.id) }
+                        Btn { ico: "edit-paste"; ToolTip.text: "Panoyu gönder"; ToolTip.visible: hovered; enabled: !!dc.d.connected; onClicked: backend.sendClipboard(dc.d.id) }
                     }
                 }
             }
@@ -139,7 +139,7 @@ Flickable {
     component HistoryRow: Item {
         property var h: ({})
         width: parent.width; height: 52
-        Ico { id: hi; x: 18; anchors.verticalCenter: parent.verticalCenter; name: h.dir === "out" ? "go-up-symbolic" : "go-down-symbolic"; color: h.dir === "out" ? Theme.violet : Theme.blue }
+        Ico { id: hi; x: 18; anchors.verticalCenter: parent.verticalCenter; name: h.dir === "out" ? "go-up" : "go-down"; color: h.dir === "out" ? Theme.violet : Theme.blue }
         Text { anchors { left: hi.right; leftMargin: 14; right: ht.left; rightMargin: 14; verticalCenter: parent.verticalCenter } text: h.name || ""; textFormat: Text.PlainText; elide: Text.ElideMiddle; color: Theme.text; font.pixelSize: 14 }
         Text { id: ht; anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } color: h.state === "done" ? Theme.dim : Theme.bad; font.pixelSize: 13; text: (h.state === "done" ? Theme.size(h.total) : "tamamlanmadı") + "  ·  " + Theme.ago(h.finished) }
     }

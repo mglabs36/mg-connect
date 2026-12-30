@@ -38,5 +38,5 @@ QtObject {
         return new Date(t * 1000).toLocaleDateString(Qt.locale(), Locale.ShortFormat)
     }
     function osName(o) { return ({ ios: "iPhone", android: "Android", linux: "Linux" })[o] || "Cihaz" }
-    function osIcon(o) { return o === "linux" ? "computer-laptop-symbolic" : "smartphone-symbolic" }
+    function osIcon(o) { return o === "linux" ? "computer-laptop" : "smartphone" }
 }

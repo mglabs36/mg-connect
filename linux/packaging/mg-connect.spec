@@ -36,7 +36,7 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/org.mgconnect.
 
 %files
 %license LICENSE
-%doc README.md
+%doc README.md README.en.md docs
 %{_bindir}/mg-connect
 %{_datadir}/applications/org.mgconnect.App.desktop
 %{_metainfodir}/org.mgconnect.App.metainfo.xml

@@ -35,7 +35,7 @@ Flickable {
         x: 36; y: 28
         width: page.width - 72
         spacing: 20
-        Btn { text: "Cihazlarım"; ico: "go-previous-symbolic"; flat: true; x: -10; onClicked: page.back() }
+        Btn { text: "Cihazlarım"; ico: "go-previous"; flat: true; x: -10; onClicked: page.back() }
         RowLayout {
             width: parent.width; spacing: 18
             OsBadge { os: page.d.os || ""; on: !!page.d.connected; Layout.preferredWidth: 68; Layout.preferredHeight: 68; radius: 21 }
@@ -51,10 +51,10 @@ Flickable {
         }
         Flow {
             width: parent.width; spacing: 10
-            Btn { text: "Dosya gönder"; primary: true; ico: "document-send-symbolic"; enabled: !!page.d.connected; onClicked: win.pickFor(page.d.id) }
-            Btn { text: "Klasör gönder"; ico: "folder-symbolic"; enabled: !!page.d.connected; onClicked: win.pickFolderFor(page.d.id) }
-            Btn { text: "Panoyu gönder"; ico: "edit-paste-symbolic"; enabled: !!page.d.connected; onClicked: backend.sendClipboard(page.d.id) }
-            Btn { text: "Şimdi eşitle"; ico: "folder-sync-symbolic"; visible: !!(page.d.perms || {}).sync; enabled: !!page.d.connected; onClicked: backend.call({ m: "sync.now", device: page.d.id }) }
+            Btn { text: "Dosya gönder"; primary: true; ico: "document-send"; enabled: !!page.d.connected; onClicked: win.pickFor(page.d.id) }
+            Btn { text: "Klasör gönder"; ico: "folder"; enabled: !!page.d.connected; onClicked: win.pickFolderFor(page.d.id) }
+            Btn { text: "Panoyu gönder"; ico: "edit-paste"; enabled: !!page.d.connected; onClicked: backend.sendClipboard(page.d.id) }
+            Btn { text: "Şimdi eşitle"; ico: "folder-sync"; visible: !!(page.d.perms || {}).sync; enabled: !!page.d.connected; onClicked: backend.call({ m: "sync.now", device: page.d.id }) }
         }
         RowLayout {
             width: parent.width; spacing: 10
@@ -90,7 +90,7 @@ Flickable {
                         Repeater { model: page.speed ? [["Gönderme", Theme.size(page.speed.up) + "/sn"], ["Alma", Theme.size(page.speed.down) + "/sn"], ["Gecikme", page.speed.rtt.toFixed(1) + " ms"]] : []
                             Column { Text { text: modelData[1]; color: Theme.text; font.pixelSize: 19; font.weight: Font.Bold } Text { text: modelData[0]; color: Theme.dim; font.pixelSize: 12 } } }
                     }
-                    Btn { text: page.speed ? "Yeniden ölç" : "Testi başlat"; ico: "speedometer-symbolic"; enabled: !!page.d.connected && !page.testing
+                    Btn { text: page.speed ? "Yeniden ölç" : "Testi başlat"; ico: "speedometer"; enabled: !!page.d.connected && !page.testing
                         onClicked: { page.testing = true; page.speed = null; backend.call({ m: "speed", device: page.d.id }, (ok, r, e) => { page.testing = false; if (ok) page.speed = r; else win.toast(e, true) }) } }
                 }
             }
@@ -124,7 +124,7 @@ Flickable {
                 }
             }
         }
-        Btn { text: "Eşleştirmeyi kaldır"; danger: true; ico: "edit-delete-remove-symbolic"; onClicked: unp.open() }
+        Btn { text: "Eşleştirmeyi kaldır"; danger: true; ico: "edit-delete-remove"; onClicked: unp.open() }
     }
     Sheet {
         id: unp

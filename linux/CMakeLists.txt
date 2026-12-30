@@ -25,11 +25,12 @@ add_custom_target(core DEPENDS "${CORE_LIB}")
 
 qt_add_executable(mg-connect src/main.cpp src/backend.cpp src/backend.h src/host.cpp src/host.h src/avahi.cpp src/avahi.h src/portal.cpp src/portal.h src/notifier.cpp src/notifier.h)
 add_dependencies(mg-connect core)
+file(GLOB ICONS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS data/ico/*.svg)
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(mg-connect URI MGConnect VERSION 1.0 NO_PLUGIN
   QML_FILES qml/Main.qml qml/Theme.qml qml/Card.qml qml/Btn.qml qml/Ico.qml qml/Toggle.qml qml/Field.qml qml/Pulse.qml qml/Bar.qml qml/Sheet.qml qml/OsBadge.qml
     qml/HomePage.qml qml/DevicePage.qml qml/TransfersPage.qml qml/SettingsPage.qml qml/TransferRow.qml qml/PromptSheet.qml qml/QrSheet.qml qml/SendSheet.qml qml/CameraWindow.qml qml/PageTitle.qml
-  RESOURCES data/logo.svg)
+  RESOURCES data/logo.svg ${ICONS})
 target_include_directories(mg-connect PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/core")
 target_compile_definitions(mg-connect PRIVATE MGC_VERSION="${PROJECT_VERSION}")
 target_compile_options(mg-connect PRIVATE -Wall -Wextra)
