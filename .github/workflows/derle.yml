@@ -1,0 +1,43 @@
+name: Derle ve dene
+on:
+  push:
+    branches: [main, gelistirme]
+    paths-ignore: ['**.md']
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: "${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  cekirdek:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - run: |
+          test -z "$(gofmt -l .)"; go vet ./...
+          MGC_BIG=1 go test ./mgc -race -count=1 -timeout 15m
+          go test ./mgc -run xxx -fuzz FuzzOfferPath -fuzztime 20s
+          CGO_ENABLED=1 go build -buildmode=c-shared -o /tmp/libmgc.so ./capi
+          pip install -q --break-system-packages opencv-python-headless numpy; python3 tests/capi_test.py /tmp/libmgc.so
+        working-directory: core
+  fedora:
+    runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, matrix: { surum: [44, 45] } }
+    container: { image: "registry.fedoraproject.org/fedora:${{ matrix.surum }}", options: --privileged }
+    steps:
+      - run: |
+          dnf -y -q install git tar findutils rpm-build cmake ninja-build gcc-c++ golang desktop-file-utils libappstream-glib firewalld-filesystem \
+            'cmake(Qt6Core)' 'cmake(Qt6Quick)' 'cmake(Qt6QuickControls2)' 'cmake(Qt6Widgets)' 'cmake(Qt6DBus)' 'cmake(Qt6Network)' 'cmake(Qt6Svg)' 'cmake(KF6GuiAddons)' \
+            avahi avahi-tools dbus-x11 dbus-daemon xorg-x11-server-Xvfb xdotool ImageMagick python3-pillow iproute procps-ng breeze-icon-theme google-noto-sans-fonts glibc-langpack-tr
+      - uses: actions/checkout@v4
+      - run: bash linux/packaging/rpm.sh
+      - run: dnf -y -q install $(find build/rpm/RPMS -name '*.rpm')
+      - run: |
+          (cd core && GOTOOLCHAIN=local go build -buildvcs=false -o /tmp/mgc-cli ./cmd/mgc-cli)
+          bash linux/tests/dene.sh "$PWD/build/sonuc" /tmp/mgc-cli
+      - if: always()
+        run: tail -c 6000 build/sonuc/uygulama.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "fedora-${{ matrix.surum }}", path: "build/rpm/RPMS/**/*.rpm\nbuild/sonuc/*", if-no-files-found: ignore }

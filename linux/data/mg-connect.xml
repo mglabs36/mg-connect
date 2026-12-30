@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>MG Connect</short>
+  <description>MG Connect local device connection (discovery and encrypted transfers).</description>
+  <port protocol="tcp" port="47810-47819"/>
+  <port protocol="udp" port="47810-47819"/>
+</service>

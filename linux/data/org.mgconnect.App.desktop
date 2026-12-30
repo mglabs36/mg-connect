@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=MG Connect
+GenericName=Device Connection
+GenericName[tr]=Cihaz Bağlantısı
+Comment=Share files, clipboard and notifications between your devices on the local network
+Comment[tr]=Telefonun ve bilgisayarın arasında yerel ağ üzerinden dosya, pano ve bildirim paylaş
+Exec=mg-connect %u
+Icon=org.mgconnect.App
+Terminal=false
+Categories=Qt;KDE;Network;FileTransfer;
+Keywords=phone;telefon;transfer;aktarım;iphone;android;
+MimeType=x-scheme-handler/mgconnect;
+StartupNotify=true

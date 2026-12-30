@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/octet-stream;inode/directory;
+Actions=mgConnectSend;
+X-KDE-Priority=TopLevel
+
+[Desktop Action mgConnectSend]
+Name=Send with MG Connect
+Name[tr]=MG Connect ile gönder
+Icon=org.mgconnect.App
+Exec=mg-connect --send %F

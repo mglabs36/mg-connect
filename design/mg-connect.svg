@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><linearGradient id="z" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#18224a"/><stop offset=".55" stop-color="#0c1126"/><stop offset="1" stop-color="#070914"/></linearGradient>
+<radialGradient id="i" cx=".5" cy=".46" r=".52"><stop offset="0" stop-color="#4b5dff" stop-opacity=".42"/><stop offset="1" stop-color="#4b5dff" stop-opacity="0"/></radialGradient>
+<linearGradient id="h" gradientUnits="userSpaceOnUse" x1="270" y1="520" x2="754" y2="520"><stop offset="0" stop-color="#1fb6ff"/><stop offset=".45" stop-color="#3f6bff"/><stop offset="1" stop-color="#a04bff"/></linearGradient></defs>
+<path d="M512 32C150 32 32 150 32 512S150 992 512 992 992 874 992 512 874 32 512 32Z" fill="url(#z)"/><path d="M512 32C150 32 32 150 32 512S150 992 512 992 992 874 992 512 874 32 512 32Z" fill="url(#i)"/><path d="M512 32C150 32 32 150 32 512S150 992 512 992 992 874 992 512 874 32 512 32Z" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="6"/><path d="M296 700V424C296 330 408 300 462 376L512 446L562 376C616 300 728 330 728 424V700" fill="none" stroke="url(#h)" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="296" cy="706" r="74" fill="url(#h)"/><circle cx="296" cy="706" r="33" fill="#fff"/>
+<circle cx="728" cy="706" r="74" fill="url(#h)"/><circle cx="728" cy="706" r="33" fill="#fff"/>
+<circle cx="512" cy="452" r="50" fill="#fff"/>
+</svg>
