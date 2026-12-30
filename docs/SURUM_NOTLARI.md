@@ -5,7 +5,8 @@
 - **iPhone:** MG Connect ekranda değilken de bağlı kalır, dosya gönderip alır. Ayarlar > Arka planda bağlı kal ile kapatılabilir.
 - **iPhone:** arka plandayken gelen dosya bildirimden kabul edilir ya da reddedilir. Sonuç da bildirimle gelir.
 - Sınandı (iPhone simülatörü): 75 saniye arka planda kaldıktan sonra 60 MB dosya bildirimden kabul edildi, uygulama açılmadan tamamlandı.
-- Sınanmadı: gerçek iPhone, kilitli ekran, saatlerce arka planda kalma, telefon görüşmesi sonrası, arka planda gönderme ve pil etkisi.
+- Sınandı (iPhone simülatörü, saniyede 10 MB ile sınırlı bağlantı): 600 MB dosya uygulamadan çıkıldıktan 40 saniye sonra kabul edildi ve tamamen arka planda gitti; 500 MB dosya gönderilirken uygulamadan çıkıldı, gönderme arka planda tamamlandı. İki dosyanın içeriği de aynı çıktı.
+- Sınanmadı: gerçek iPhone, kilitli ekran, saatlerce arka planda kalma, telefon görüşmesi sonrası ve pil etkisi.
 
 ## 0.1.0, geliştirme sürümü (30 Aralık 2026)
 
