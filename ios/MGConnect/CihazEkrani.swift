@@ -58,9 +58,9 @@ struct PaylasSayfasi: View {
             if d.perms["sync"] == true { Button { c.yolla("sync.now", ["device": d.id]) } label: { Label(d.sync?.busy == true ? "Eşitleniyor…" : "Klasörü şimdi eşitle", systemImage: "arrow.triangle.2.circlepath") }.buttonStyle(YanDugme()).disabled(!d.connected || d.sync?.busy == true) }
             if let e = d.sync?.err { Text(e).font(.subheadline).foregroundStyle(Color.kotu) }
             HStack(alignment: .bottom, spacing: 10) {
-                TextField("Metin ya da bağlantı", text: $metin, axis: .vertical).lineLimit(1...5).padding(14).background(Color.kabarik, in: .rect(cornerRadius: 16, style: .continuous))
+                TextField("Metin ya da bağlantı", text: $metin, axis: .vertical).lineLimit(1..0.5).padding(14).background(Color.kabarik, in: .rect(cornerRadius: 16, style: .continuous))
                 Button { let t = metin; Task { do { try await c.yap("text", ["device": d.id, "text": t]); metin = ""; c.haber = "Gönderildi" } catch { c.haber = error.localizedDescription } } } label: { Image(systemName: "arrow.up").font(.headline).foregroundStyle(.white).frame(width: 48, height: 48).background(LinearGradient.marka, in: .circle) }
-                    .disabled(metin.isEmpty || !d.connected).opacity(metin.isEmpty || !d.connected ? .4 : 1).accessibilityLabel("Metni gönder")
+                    .disabled(metin.isEmpty || !d.connected).opacity(metin.isEmpty || !d.connected ? 0.4 : 1).accessibilityLabel("Metni gönder")
             }
             ForEach(c.durum.transfers.filter { $0.device == d.id }) { AktarimKarti(t: $0) }
         }
@@ -159,8 +159,8 @@ struct Kumanda: View {
     }
     private func oynat(_ s: String, _ ad: String, _ k: String, _ b: CGFloat, _ o: Oynatici?) -> some View {
         Button { Task { do { try await c.uzakYap(d.id, "media.cmd", ["cmd": k, "player": o?.id ?? ""]); try? await Task.sleep(for: .milliseconds(350)); await oku() } catch { c.haber = error.localizedDescription } } } label: {
-            Image(systemName: s).font(.system(size: b * .36, weight: .semibold)).frame(width: b, height: b).foregroundStyle(k == "toggle" ? .white : .primary).background(k == "toggle" ? AnyShapeStyle(LinearGradient.marka) : AnyShapeStyle(Color.kabarik), in: .circle)
-        }.buttonStyle(.plain).disabled(o == nil || !d.connected).opacity(o == nil || !d.connected ? .45 : 1).accessibilityLabel(ad)
+            Image(systemName: s).font(.system(size: b * 0.36, weight: .semibold)).frame(width: b, height: b).foregroundStyle(k == "toggle" ? .white : .primary).background(k == "toggle" ? AnyShapeStyle(LinearGradient.marka) : AnyShapeStyle(Color.kabarik), in: .circle)
+        }.buttonStyle(.plain).disabled(o == nil || !d.connected).opacity(o == nil || !d.connected ? 0.45 : 1).accessibilityLabel(ad)
     }
 }
 
@@ -195,7 +195,7 @@ struct Buyutec: View {
             if let g { Image(uiImage: g).resizable().scaledToFit().scaleEffect(o).offset(y)
                 .gesture(MagnifyGesture().onChanged { o = min(8, max(1, son * $0.magnification)) }.onEnded { _ in son = o; if o == 1 { y = .zero; sonY = .zero } }.simultaneously(with: DragGesture().onChanged { y = CGSize(width: sonY.width + $0.translation.width, height: sonY.height + $0.translation.height) }.onEnded { _ in sonY = y }))
                 .onTapGesture(count: 2) { withAnimation(.snappy) { o = o > 1 ? 1 : 3; son = o; y = .zero; sonY = .zero } } }
-        }.overlay(alignment: .topTrailing) { Button { kapat() } label: { Image(systemName: "xmark").font(.headline).foregroundStyle(.white).frame(width: 44, height: 44).background(.white.opacity(.2), in: .circle) }.padding().accessibilityLabel("Kapat") }
+        }.overlay(alignment: .topTrailing) { Button { kapat() } label: { Image(systemName: "xmark").font(.headline).foregroundStyle(.white).frame(width: 44, height: 44).background(.white.opacity(0.2), in: .circle) }.padding().accessibilityLabel("Kapat") }
     }
 }
 

@@ -60,10 +60,10 @@ struct Okuyucu: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if izin == true { OnIzleme(o: k.oturum).ignoresSafeArea(); RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(.white.opacity(.9), lineWidth: 3).frame(width: 260, height: 260) }
+            if izin == true { OnIzleme(o: k.oturum).ignoresSafeArea(); RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(.white.opacity(0.9), lineWidth: 3).frame(width: 260, height: 260) }
             VStack(spacing: 16) {
                 Spacer()
-                Text(izin == false ? "Kod okutmak için iPhone Ayarları'ndan kamera iznini aç." : "Bilgisayardaki MG Connect'te görünen QR kodunu çerçeveye al.").multilineTextAlignment(.center).foregroundStyle(.white).padding(16).background(.black.opacity(.55), in: .rect(cornerRadius: 18))
+                Text(izin == false ? "Kod okutmak için iPhone Ayarları'ndan kamera iznini aç." : "Bilgisayardaki MG Connect'te görünen QR kodunu çerçeveye al.").multilineTextAlignment(.center).foregroundStyle(.white).padding(16).background(.black.opacity(0.55), in: .rect(cornerRadius: 18))
                 if izin == false { Button("Ayarları aç") { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }.buttonStyle(AnaDugme()) }
                 Button("Kapat", action: kapat).buttonStyle(YanDugme())
             }.padding(24)
@@ -82,7 +82,7 @@ struct KameraEkrani: View {
             Color.black.ignoresSafeArea()
             OnIzleme(o: k.oturum).ignoresSafeArea()
             VStack {
-                Text(akis.isEmpty ? "Bağlanıyor…" : "\(d.name) üzerinde gösteriliyor").font(.subheadline.weight(.medium)).foregroundStyle(.white).padding(.horizontal, 16).padding(.vertical, 10).background(.black.opacity(.6), in: .capsule)
+                Text(akis.isEmpty ? "Bağlanıyor…" : "\(d.name) üzerinde gösteriliyor").font(.subheadline.weight(.medium)).foregroundStyle(.white).padding(.horizontal, 16).padding(.vertical, 10).background(.black.opacity(0.6), in: .capsule)
                 Spacer()
                 HStack(spacing: 12) { Button("Kamerayı çevir") { on.toggle(); k.ac(qr: false, onKamera: on) }.buttonStyle(YanDugme()); Button("Durdur") { kapat() }.buttonStyle(YanDugme(renk: .kotu)) }
             }.padding(24)

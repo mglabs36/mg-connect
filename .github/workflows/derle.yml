@@ -57,6 +57,17 @@ jobs:
         working-directory: android
       - uses: actions/upload-artifact@v4
         with: { name: android-apk, path: android/app/build/outputs/apk/**/*.apk }
+      - name: Öykünücüyü hızlandır
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: cd core && go build -o /tmp/mgc-cli ./cmd/mgc-cli
+      # API 29, eski Huawei telefonun Android sürümüdür; 35 güncel telefonlar içindir
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 29, arch: x86_64, profile: pixel_4, disable-animations: true, script: "bash android/tests/dene.sh android/app/build/outputs/apk/debug/app-debug.apk /tmp/mgc-cli build/s29" }
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 35, arch: x86_64, target: google_apis, profile: pixel_7, disable-animations: true, script: "bash android/tests/dene.sh android/app/build/outputs/apk/debug/app-debug.apk /tmp/mgc-cli build/s35" }
+      - name: Görüntüler
+        if: always() && github.ref != 'refs/heads/main'
+        run: sudo apt-get install -y -qq imagemagick >/dev/null; bash linux/tests/goster.sh build/s29; for f in build/s35/*.png; do mv "$f" "${f%.png}-35.png"; done; bash linux/tests/goster.sh build/s35
   ios:
     # Zipa'nın kullandığı makineyle aynı: burada geçen derleme Zipa'da da geçer
     runs-on: macos-26-intel

@@ -23,14 +23,14 @@ struct Kart<I: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) { ic }.frame(maxWidth: .infinity, alignment: .leading).padding(dolgu)
             .background(siyah ? Color(0x0C0D12, 0x0C0D12) : .kart, in: .rect(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.primary.opacity(.07)))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.primary.opacity(0.07)))
     }
 }
 struct AnaDugme: ButtonStyle {
     @Environment(\.isEnabled) private var acik
     func makeBody(configuration c: Configuration) -> some View {
         c.label.font(.body.weight(.semibold)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 52).background(LinearGradient.marka, in: .rect(cornerRadius: 17, style: .continuous))
-            .opacity(acik ? 1 : .4).scaleEffect(c.isPressed ? .97 : 1).animation(.snappy(duration: .15), value: c.isPressed)
+            .opacity(acik ? 1 : 0.4).scaleEffect(c.isPressed ? 0.97 : 1).animation(.snappy(duration: 0.15), value: c.isPressed)
     }
 }
 struct YanDugme: ButtonStyle {
@@ -38,14 +38,14 @@ struct YanDugme: ButtonStyle {
     var renk: Color = .primary
     func makeBody(configuration c: Configuration) -> some View {
         c.label.font(.subheadline.weight(.semibold)).foregroundStyle(renk).frame(maxWidth: .infinity, minHeight: 48).background(Color.kabarik, in: .rect(cornerRadius: 16, style: .continuous))
-            .opacity(acik ? 1 : .45).scaleEffect(c.isPressed ? .97 : 1).animation(.snappy(duration: .15), value: c.isPressed)
+            .opacity(acik ? 1 : 0.45).scaleEffect(c.isPressed ? 0.97 : 1).animation(.snappy(duration: 0.15), value: c.isPressed)
     }
 }
 struct Rozet: View {
     let os: String, acik: Bool; var boy: CGFloat = 48
     var body: some View {
-        Image(systemName: os == "linux" ? "laptopcomputer" : "iphone").font(.system(size: boy * .42, weight: .medium)).foregroundStyle(acik ? Color.mavi : .secondary)
-            .frame(width: boy, height: boy).background(acik ? AnyShapeStyle(LinearGradient.marka.opacity(.22)) : AnyShapeStyle(Color.kabarik), in: .rect(cornerRadius: boy * .31, style: .continuous)).accessibilityHidden(true)
+        Image(systemName: os == "linux" ? "laptopcomputer" : "iphone").font(.system(size: boy * 0.42, weight: .medium)).foregroundStyle(acik ? Color.mavi : .secondary)
+            .frame(width: boy, height: boy).background(acik ? AnyShapeStyle(LinearGradient.marka.opacity(0.22)) : AnyShapeStyle(Color.kabarik), in: .rect(cornerRadius: boy * 0.31, style: .continuous)).accessibilityHidden(true)
     }
 }
 /// Bağlıyken yayılan halka
@@ -55,8 +55,8 @@ struct Nabiz: View {
     @State private var buyuk = false
     var body: some View {
         ZStack {
-            if acik && !durgun { Circle().stroke(Color.iyi, lineWidth: 1.5).scaleEffect(buyuk ? 2.3 : 1).opacity(buyuk ? 0 : .8).animation(.easeOut(duration: 1.8).repeatForever(autoreverses: false), value: buyuk).onAppear { buyuk = true } }
-            Circle().fill(acik ? Color.iyi : .secondary.opacity(.6))
+            if acik && !durgun { Circle().stroke(Color.iyi, lineWidth: 1.5).scaleEffect(buyuk ? 2.3 : 1).opacity(buyuk ? 0 : 0.8).animation(.easeOut(duration: 1.8).repeatForever(autoreverses: false), value: buyuk).onAppear { buyuk = true } }
+            Circle().fill(acik ? Color.iyi : .secondary.opacity(0.6))
         }.frame(width: 8, height: 8).padding(5).accessibilityHidden(true)
     }
 }
@@ -65,7 +65,7 @@ struct Cubuk: View {
     var body: some View {
         GeometryReader { g in
             Capsule().fill(Color.kabarik)
-            if oran > 0 { Capsule().fill(LinearGradient.cubuk).frame(width: max(8, g.size.width * min(1, oran))).opacity(etkin ? 1 : .45).animation(.smooth(duration: .3), value: oran) }
+            if oran > 0 { Capsule().fill(LinearGradient.cubuk).frame(width: max(8, g.size.width * min(1, oran))).opacity(etkin ? 1 : 0.45).animation(.smooth(duration: 0.3), value: oran) }
         }.frame(height: 8).accessibilityElement().accessibilityLabel("İlerleme").accessibilityValue("Yüzde \(Int(oran * 100))")
     }
 }

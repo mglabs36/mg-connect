@@ -57,7 +57,7 @@ struct Haber: View {
     let m: String
     var body: some View {
         Text(m).font(.subheadline.weight(.medium)).foregroundStyle(.white).multilineTextAlignment(.center).padding(.horizontal, 18).padding(.vertical, 12).background(Color(0x1C2136, 0x2A3049), in: .capsule)
-            .shadow(color: .black.opacity(.25), radius: 14, y: 5).padding(.horizontal, 24).padding(.bottom, 64).transition(.move(edge: .bottom).combined(with: .opacity)).accessibilityAddTraits(.updatesFrequently)
+            .shadow(color: .black.opacity(0.25), radius: 14, y: 5).padding(.horizontal, 24).padding(.bottom, 64).transition(.move(edge: .bottom).combined(with: .opacity)).accessibilityAddTraits(.updatesFrequently)
     }
 }
 
@@ -185,7 +185,7 @@ struct KodEkrani: View {
             Not("Diğer telefonda MG Connect'i açıp bu kodu okut. Kod 3 dakika geçerli ve tek kullanımlık.")
             if hata.isEmpty {
                 Canvas { g, s in let n = CGFloat(satir.count); guard n > 0 else { return }; let b = s.width / n
-                    for (y, r) in satir.enumerated() { for (x, k) in r.enumerated() where k == "1" { g.fill(Path(CGRect(x: CGFloat(x) * b, y: CGFloat(y) * b, width: b + .4, height: b + .4)), with: .color(Color(0x0C1126, 0x0C1126))) } } }
+                    for (y, r) in satir.enumerated() { for (x, k) in r.enumerated() where k == "1" { g.fill(Path(CGRect(x: CGFloat(x) * b, y: CGFloat(y) * b, width: b + 0.4, height: b + 0.4)), with: .color(Color(0x0C1126, 0x0C1126))) } } }
                     .aspectRatio(1, contentMode: .fit).padding(20).background(.white, in: .rect(cornerRadius: 24, style: .continuous)).frame(maxWidth: 270).frame(maxWidth: .infinity).accessibilityLabel("Eşleştirme QR kodu")
             } else { Text(hata).foregroundStyle(Color.kotu) }
             Button("Kapat") { kapat() }.buttonStyle(YanDugme())
