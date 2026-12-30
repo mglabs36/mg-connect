@@ -65,6 +65,7 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
         }
         ag.pathUpdateHandler = { [weak self] _ in Task { @MainActor in self?.agDegisti() } }
         ag.start(queue: .main)
+        Bildirim.ortak.hazirla()
         if #available(iOS 26.0, *) { UzunAktarim.kaydet() }
     }
 
@@ -101,6 +102,7 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
         let eski = durum
         durum = s
         if eski.`self`.name != s.`self`.name { kesif?.ad(s.`self`.name) }
+        if eski.eslesen.isEmpty, !s.eslesen.isEmpty, ArkaPlan.istenen { Bildirim.ortak.izinIste() }
         let etkin = s.transfers.filter { $0.state == "active" }
         UIApplication.shared.isIdleTimerDisabled = !etkin.isEmpty || !akisAcik.isEmpty
         if #available(iOS 26.0, *) { UzunAktarim.guncelle(s.transfers.filter { ["active", "queued", "waiting"].contains($0.state) }) }
@@ -110,12 +112,21 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
 
     private func olay(_ o: [String: Any]) {
         let ad = o["name"] as? String ?? "", metin = o["text"] as? String ?? ""
+        let arkada = UIApplication.shared.applicationState != .active
         switch o["type"] as? String {
+        case "prompt":
+            guard arkada, let p = o["prompt"] as? [String: Any], let id = p["id"] as? String else { break }
+            let kim = p["name"] as? String ?? "", kod = p["code"] as? String ?? ""
+            if p["kind"] as? String == "pair" { Bildirim.ortak.goster(id, "\(kim) eşleşmek istiyor", kod.isEmpty ? "Onaylamak için dokun." : "Kodu karşılaştırmak için dokun: \(kod)") }
+            else if p["kind"] as? String == "files" { Bildirim.ortak.goster(id, "\(kim) dosya gönderiyor", "\(p["text"] as? String ?? ""), \(boyut(p["total"] as? Int ?? 0)). Yanıtlamak için basılı tut.", dosyaSorusu: true) }
+        case "prompt.gone": Bildirim.ortak.kaldir(o["id"] as? String ?? "")
         case "host": yanit(o)
         case "clip":
             // iOS panoyu arka planda yazdırmaz
             if UIApplication.shared.applicationState == .active { UIPasteboard.general.string = metin; haber = "\(ad) panosu kopyalandı" } else { bekleyenPano = metin }
-        case "text": gelenMetin = (ad, metin)
+        case "text":
+            gelenMetin = (ad, metin)
+            if arkada { Bildirim.ortak.goster("metin", "\(ad) metin gönderdi", String(metin.prefix(300))) }
         case "paired": haber = "\(ad) eşleşti"; UINotificationFeedbackGenerator().notificationOccurred(.success)
         case "pair.failed", "unpaired": haber = "\(ad): \(metin)"
         case "error": haber = metin
@@ -125,9 +136,13 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
             birak(id)
             guard o["kind"] as? String != "sync" else { break }
             switch o["state"] as? String {
-            case "done": haber = gelen ? "\(ad) alındı" : "\(ad) gönderildi"; UINotificationFeedbackGenerator().notificationOccurred(.success)
+            case "done":
+                if arkada { Bildirim.ortak.goster("son-" + id, gelen ? "Dosya alındı" : "Dosya gönderildi", ad) }
+                haber = gelen ? "\(ad) alındı" : "\(ad) gönderildi"; UINotificationFeedbackGenerator().notificationOccurred(.success)
             case "rejected" where !gelen: haber = "\(o["peer"] as? String ?? "") dosyayı kabul etmedi"
-            case "failed": haber = "\(ad): \(o["err"] as? String ?? "")"
+            case "failed":
+                if arkada { Bildirim.ortak.goster("son-" + id, "Aktarım tamamlanamadı", "\(ad): \(o["err"] as? String ?? "")") }
+                haber = "\(ad): \(o["err"] as? String ?? "")"
             default: break
             }
         default: break
@@ -189,6 +204,7 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
     // MARK: uygulamanın yaşamı
 
     func one() {
+        ArkaPlan.ortak.dur()
         arkaBitir()
         if let p = bekleyenPano { UIPasteboard.general.string = p; bekleyenPano = nil; haber = "Bilgisayarın panosu kopyalandı" }
         // iOS uyuttuğu uygulamanın bağlantılarını kapatır
@@ -196,6 +212,7 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
     }
     func arkaya() {
         uyudu = true
+        if !durum.eslesen.isEmpty { ArkaPlan.ortak.basla() }
         guard durum.transfers.contains(where: { $0.state == "active" }), arka == .invalid else { return }
         // Sistem yaklaşık 30 saniye tanır; iOS 26'da uzun aktarım ayrıca UzunAktarim ile sürer
         arka = UIApplication.shared.beginBackgroundTask(withName: "aktarim") { [weak self] in self?.arkaBitir() }

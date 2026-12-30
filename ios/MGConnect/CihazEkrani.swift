@@ -276,6 +276,7 @@ struct Ayarlar: View {
     @State private var ad = ""
     @State private var sec = false
     @State private var klasor = ""
+    @State private var arka = ArkaPlan.istenen
     var body: some View {
         let k = c.durum.`self`
         NavigationStack {
@@ -291,6 +292,11 @@ struct Ayarlar: View {
                         Bolum("Gelen dosyalar"); Not(klasor)
                         HStack { Button("Klasör seç") { sec = true }.buttonStyle(YanDugme()); if klasor != "MG Connect / Gelen" { Button("Varsayılan") { c.klasorSec(nil); klasor = c.klasorAdi }.buttonStyle(YanDugme()) } }
                     }.fileImporter(isPresented: $sec, allowedContentTypes: [.folder]) { r in if case .success(let u) = r { c.klasorSec(u); klasor = c.klasorAdi } }
+                    Kart {
+                        Bolum("Arka plan")
+                        Toggle(isOn: $arka) { VStack(alignment: .leading, spacing: 1) { Text("Arka planda bağlı kal"); Text("MG Connect ekranda değilken de dosya gönderir ve alır. Pil kullanımını artırır. Uygulamayı yukarı kaydırıp kapatırsan durur.").font(.footnote).foregroundStyle(.secondary) } }
+                            .onChange(of: arka) { _, v in ArkaPlan.istenen = v; if v { Bildirim.ortak.izinIste() } }
+                    }
                     Kart { Bolum("İzinler"); Not("Cihazlar bulunmuyorsa Yerel Ağ izni açık olmalı."); Button("iPhone ayarlarını aç") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }.buttonStyle(YanDugme()) }
                     if Cekirdek.grup == nil { Kart { Bolum("Paylaş menüsü"); Not("Bu kurulumda App Groups izni yok, bu yüzden paylaş menüsündeki MG Connect dosya aktaramaz. “Birlikte aç” ve uygulama içinden gönderme çalışır.") } }
                     if !c.durum.log.isEmpty { Kart { Bolum("Bağlantı geçmişi"); ForEach(Array(c.durum.log.suffix(12).reversed().enumerated()), id: \.offset) { _, l in HStack { Text("\(l.name), \(["connected": "bağlandı", "disconnected": "koptu", "paired": "eşleşti", "unpaired": "eşleştirme kaldırıldı", "text": "metin gönderdi"][l.kind] ?? l.kind)"); Spacer(); Text(Date(timeIntervalSince1970: TimeInterval(l.time)), format: .dateTime.day().month().hour().minute()).foregroundStyle(.secondary) }.font(.footnote) } } }

@@ -9,7 +9,8 @@ xcrun simctl boot "$SIM" || true; xcrun simctl bootstatus "$SIM" -b >/dev/null
 xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array tr; xcrun simctl spawn "$SIM" defaults write -g AppleLocale tr_TR
 xcodebuild -project MGConnect.xcodeproj -scheme MGConnect -destination "id=$SIM" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build-for-testing -quiet
 head -c 30000000 /dev/urandom > "/tmp/Rapor 2026.pdf"
-python3 bilgisayar.py & P=$!
+head -c 60000000 /dev/urandom > "/tmp/Arka plan.zip"
+python3 -u bilgisayar.py & P=$!
 K=0; xcodebuild -project MGConnect.xcodeproj -scheme MGConnect -destination "id=$SIM" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 | grep -vE '^\s*$' | tail -60 || K=$?
 D=$(find "$HOME/Library/Developer/CoreSimulator/Devices/$SIM/data/Containers/Data/Application" -name 'Rapor 2026.pdf' 2>/dev/null | head -1)
 kill $P 2>/dev/null || true; cat /tmp/bilgisayar.txt | cut -c1-300 | tail -30

@@ -9,7 +9,7 @@ sudo dnf install git rpm-build cmake ninja-build gcc-c++ golang desktop-file-uti
   'cmake(Qt6Core)' 'cmake(Qt6Quick)' 'cmake(Qt6QuickControls2)' 'cmake(Qt6Widgets)' 'cmake(Qt6DBus)' 'cmake(Qt6Network)' 'cmake(Qt6Svg)' 'cmake(KF6GuiAddons)'
 git clone https://github.com/mglabs36/mg-connect && cd mg-connect
 bash linux/packaging/rpm.sh
-sudo dnf install build/rpm/RPMS/x86_64/mg-connect-0.1.0-1.*.x86_64.rpm
+sudo dnf install build/rpm/RPMS/x86_64/mg-connect-0.1.1-1.*.x86_64.rpm
 ```
 
 Derlemeden kurmak için: GitHub'da **Actions**, son başarılı **Derle ve dene**, **Artifacts** altında `fedora-45`. İndirmek için GitHub'a giriş gerekir.

@@ -7,7 +7,7 @@ settings:
   base:
     # Kimliği değiştirmek için yalnızca bu satır yeter
     MGC_KIMLIK: com.mglabs.mgconnect
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.1.1"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
@@ -43,6 +43,8 @@ targets:
         NSLocalNetworkUsageDescription: MG Connect aynı ağdaki bilgisayarını ve telefonlarını bulmak, onlarla dosya paylaşmak için yerel ağı kullanır.
         NSBonjourServices: [_mgconnect._tcp]
         NSCameraUsageDescription: Eşleştirme kodunu okutmak ve kamerayı bilgisayarında göstermek için kullanılır.
+        # Arka planda bağlı kalmak için (ArkaPlan.swift)
+        UIBackgroundModes: [audio]
         # Dosyalar uygulamasında MG Connect klasörü görünür
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

@@ -16,6 +16,7 @@ final class Sinama: XCTestCase {
         let f = app.textFields["adres"]; bekle(f); f.tap(); f.typeText("127.0.0.1:47811")
         app.buttons["Bağlan"].firstMatch.tap()
         let onay = app.buttons["Kod aynı, eşleştir"]; bekle(onay, 30); cek("eslesme"); onay.tap()
+        let izin = sb.buttons["İzin Ver"].firstMatch; if izin.waitForExistence(timeout: 12) { izin.tap() }
         let kart = app.descendants(matching: .any).matching(identifier: "cihaz").firstMatch; bekle(kart, 30)
         sleep(4); cek("ana"); kart.tap()
         bekle(app.buttons["Kumanda"]); cek("paylas")
@@ -25,6 +26,14 @@ final class Sinama: XCTestCase {
         // Bilgisayar dosya gönderir (dene.sh bu dosyayı görünce başlatır)
         FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/gonder", contents: nil)
         let kabul = app.buttons["Kabul et"]; bekle(kabul, 30); cek("dosya"); kabul.tap(); sleep(4)
+        // Uygulama 75 saniye arka planda kaldıktan sonra yeni dosya gelir, bildirimden kabul edilir
+        XCUIDevice.shared.press(.home); sleep(75); XCTAssertEqual(app.state, .runningBackground, "iOS uygulamayı uyuttu")
+        FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/gonder2", contents: nil)
+        let b = sb.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'dosya gönderiyor'")).firstMatch
+        bekle(b, 25, "bildirim"); cek("bildirim"); b.press(forDuration: 1.5)
+        let evet = sb.buttons["Kabul et"].firstMatch; bekle(evet, 10, "bildirim düğmesi"); evet.tap(); sleep(8); XCTAssertNotEqual(app.state, .runningForeground); cek("arka")
+        FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/arkada-bitti", contents: nil); sleep(3)
+        app.activate(); sleep(2)
         app.navigationBars.buttons.firstMatch.tap(); app.tabBars.buttons["Aktarımlar"].tap(); sleep(1); cek("aktarimlar")
         app.tabBars.buttons["Ayarlar"].tap(); sleep(1); cek("ayarlar")
         app.buttons["Siyah"].tap(); app.tabBars.buttons["Cihazlar"].tap(); sleep(1); cek("siyah")

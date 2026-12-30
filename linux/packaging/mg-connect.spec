@@ -1,5 +1,5 @@
 Name:           mg-connect
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Connect your phone and computer over the local network
 License:        GPL-3.0-or-later
@@ -47,5 +47,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/org.mgconnect.
 %{_datadir}/icons/hicolor/*/apps/org.mgconnect.App*
 
 %changelog
+* Wed Dec 30 2026 MGLabs <mglabs36@users.noreply.github.com> - 0.1.1-1
+- iPhone stays connected in the background
+
 * Wed Dec 30 2026 MGLabs <mglabs36@users.noreply.github.com> - 0.1.0-1
 - First development release
