@@ -7,13 +7,27 @@ def var(a): return os.path.exists(f"{G}/{a}")
 def boru(a, b):
     """Telefonun bağlantısını taşır; gönderme denemelerinde saniyede 10 MB ile sınırlar (vasat bir Wi-Fi)"""
     try:
+        t = time.time(); n = 0
         while v := a.recv(65536):
-            if var("deneme1"): time.sleep(len(v) / 10e6)
+            if yavas.is_set(): # kısa uyku yerine takvime göre bekler, macOS kısa uykuları uzatır
+                if time.time() - t - n / 10e6 > .2: t = time.time(); n = 0
+                n += len(v); g = t + n / 10e6 - time.time()
+                if g > .02: time.sleep(g)
             b.sendall(v)
     except OSError: pass
     for x in (a, b):
         try: x.shutdown(socket.SHUT_RDWR)
         except OSError: pass
+yavas = threading.Event()
+def izle():
+    son = 0
+    while True:
+        time.sleep(1)
+        if var("deneme1"): yavas.set()
+        for t in durum.get("transfers", []):
+            if t["name"].startswith("Giden") and time.time() - son > 10: son = time.time(); print("ILERLEME:", t["name"], t["state"], t["done"] // 10**6, "MB", round(t["speed"] / 1e6, 1), "MB/sn", flush=True)
+durum = {}
+threading.Thread(target=izle, daemon=True).start()
 def vekil():
     s = socket.create_server(("127.0.0.1", 47812))
     while True:
@@ -30,7 +44,7 @@ def gonder(d):
 bagli = {}
 for s in p.stdout:
     d = json.loads(s)
-    if d.get("type") == "state": bagli.update({x["id"]: x["connected"] for x in d["state"]["devices"]})
+    if d.get("type") == "state": durum.update(d["state"]); bagli.update({x["id"]: x["connected"] for x in d["state"]["devices"]})
     else: f.write(s); f.flush()
     if d.get("type") == "prompt": print("SORU:", d["prompt"]["kind"], d["prompt"].get("text", ""), flush=True); threading.Thread(target=onayla, args=(d["prompt"],), daemon=True).start()
     if d.get("type") == "transfer.end" and d["name"].startswith("Giden"):

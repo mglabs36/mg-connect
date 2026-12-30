@@ -42,8 +42,10 @@ final class Sinama: XCTestCase {
             try "/tmp/Giden \(no).mov".write(toFile: "/tmp/mgc-goruntu/gonderilecek", atomically: true, encoding: .utf8)
             FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/deneme\(no)", contents: nil)
             gonder.tap(); sleep(UInt32(bekleme)); if no == "2" { cek("gonderiyor") }
-            XCUIDevice.shared.press(.home); let bas = Date(); print("DURUM gönderme \(no) çıkış: \(app.state.rawValue)")
-            while !FileManager.default.fileExists(atPath: "/tmp/mgc-goruntu/alindi\(no)"), Date().timeIntervalSince(bas) < 200 { sleep(2) }
+            let bas = Date(); var basim = 0
+            repeat { XCUIDevice.shared.press(.home); basim += 1 } while !app.wait(for: .runningBackground, timeout: 6) && basim < 4
+            cek("cikis\(no)"); print("DURUM gönderme \(no) çıkış: \(app.state.rawValue), basım \(basim)")
+            while !FileManager.default.fileExists(atPath: "/tmp/mgc-goruntu/alindi\(no)"), Date().timeIntervalSince(bas) < 240 { sleep(2) }
             print("DURUM gönderme \(no): \(Int(Date().timeIntervalSince(bas))) sn arkada, durum \(app.state.rawValue)")
             XCTAssert(FileManager.default.fileExists(atPath: "/tmp/mgc-goruntu/alindi\(no)"), "arka planda gönderme \(no) bitmedi"); XCTAssertEqual(app.state.rawValue, 3)
             sleep(2); cek("gonderildi\(no)"); FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/one\(no)", contents: nil); app.activate(); sleep(3)
