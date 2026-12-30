@@ -80,8 +80,10 @@ jobs:
           APP=/tmp/dd/Build/Products/Release-iphoneos/MGConnect.app; plutil -p "$APP/Info.plist"; ls -la "$APP" "$APP/PlugIns/Paylas.appex"; lipo -info "$APP/MGConnect"
         working-directory: ios
   ios-sinama:
-    runs-on: macos-26
-    timeout-minutes: 45
+    # Mac sırası zaman zaman dolu olduğu için birkaç makine türünde denenir
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15, macos-26-intel] } }
+    runs-on: "${{ matrix.mac }}"
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
