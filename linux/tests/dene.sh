@@ -6,7 +6,7 @@ O="$1"; CLI="$2"; mkdir -p "$O" /run/dbus; export HOME=/tmp/ev XDG_RUNTIME_DIR=/
 mkdir -p "$HOME" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
 pgrep -x dbus-daemon >/dev/null || dbus-daemon --system --fork
 pgrep -x avahi-daemon >/dev/null || avahi-daemon -D --no-chroot --no-drop-root || avahi-daemon -D
-Xvfb :9 -screen 0 1280x860x24 -noreset > /dev/null 2>&1 & sleep 1; export DISPLAY=:9 QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software
+Xvfb :9 -screen 0 1280x860x24 -noreset > /dev/null 2>&1 & sleep 1; export QT_FORCE_STDERR_LOGGING=1 DISPLAY=:9 QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software
 eval "$(dbus-launch --sh-syntax)"
 mg-connect > "$O/uygulama.txt" 2>&1 & A=$!
 sleep 6

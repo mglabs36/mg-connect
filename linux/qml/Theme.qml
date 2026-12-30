@@ -3,7 +3,7 @@ import QtQuick
 
 QtObject {
     readonly property string mode: backend.theme
-    readonly property bool dark: mode === "dark" || mode === "black" || (mode === "system" && Qt.styleHints.colorScheme === Qt.Dark)
+    readonly property bool dark: mode === "dark" || mode === "black" || (mode === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Dark)
     readonly property bool black: mode === "black"
     readonly property color bg: black ? "#000000" : dark ? "#0d101b" : "#f4f5fa"
     readonly property color side: black ? "#000000" : dark ? "#0a0c15" : "#ebedf5"

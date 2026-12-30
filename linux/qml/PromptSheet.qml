@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
@@ -8,7 +9,7 @@ Sheet {
     property string dir
     readonly property bool pair: !!p && p.kind === "pair"
     readonly property bool files: !!p && p.kind === "files"
-    closePolicy: "NoAutoClose"
+    closePolicy: Popup.NoAutoClose
     onPChanged: { if (p) { dir = p.dir || ""; open() } else close() }
     function answer(ok, policy) { backend.call({ m: "prompt.answer", answer: { id: p.id, ok: ok, policy: policy || "", dir: files && dir !== p.dir ? dir : "" } }) }
     title: !p ? "" : pair ? p.name + " eşleşmek istiyor" : files ? p.name + " dosya gönderiyor" : p.name + " komut çalıştırmak istiyor"
