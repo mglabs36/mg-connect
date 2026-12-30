@@ -154,8 +154,8 @@ func (c *Core) bg(f func()) {
 
 func (c *Core) Stop() {
 	c.cancel()
-	c.ln.Close()
 	c.mu.Lock()
+	c.ln.Close()
 	if c.udp != nil {
 		c.udp.Close()
 	}

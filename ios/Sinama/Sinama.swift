@@ -1,0 +1,34 @@
+import XCTest
+
+/// Uygulamayı simülatörde, Mac'te çalışan mgc-cli "bilgisayarına" karşı uçtan uca dener (ios/dene.sh başlatır).
+final class Sinama: XCTestCase {
+    let app = XCUIApplication()
+    private func cek(_ ad: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/mgc-goruntu/ios-\(ad).png")) }
+    private func bekle(_ e: XCUIElement, _ s: TimeInterval = 20, _ m: String = "") { XCTAssert(e.waitForExistence(timeout: s), "yok: \(m) \(e)") }
+
+    func testUctanUca() throws {
+        continueAfterFailure = false
+        app.launch()
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for t in ["İzin Ver", "Allow", "OK"] where sb.buttons[t].waitForExistence(timeout: 2) { sb.buttons[t].tap() }
+        bekle(app.staticTexts["MG Connect"].firstMatch); cek("bos")
+        app.buttons["IP ile ekle"].tap()
+        let f = app.textFields["adres"]; bekle(f); f.tap(); f.typeText("127.0.0.1:47811")
+        app.buttons["Bağlan"].firstMatch.tap()
+        let onay = app.buttons["Kod aynı, eşleştir"]; bekle(onay, 30); cek("eslesme"); onay.tap()
+        let kart = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Fedora'")).firstMatch; bekle(kart, 30)
+        sleep(4); cek("ana"); kart.tap()
+        bekle(app.buttons["Kumanda"]); cek("paylas")
+        app.buttons["Kumanda"].tap(); bekle(app.staticTexts["Deneme Parçası"], 15); cek("kumanda")
+        app.buttons["Ekran"].tap(); app.buttons["Ekran görüntüsü al"].tap(); sleep(3); cek("ekran")
+        app.buttons["Bilgi"].tap(); bekle(app.staticTexts["Fedora Linux 45 (KDE Plasma)"], 15); app.buttons["Testi başlat"].tap(); bekle(app.buttons["Yeniden ölç"], 25); cek("bilgi")
+        // Bilgisayar dosya gönderir (dene.sh bu dosyayı görünce başlatır)
+        FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/gonder", contents: nil)
+        let kabul = app.buttons["Kabul et"]; bekle(kabul, 30); cek("dosya"); kabul.tap(); sleep(4)
+        app.navigationBars.buttons.firstMatch.tap(); app.tabBars.buttons["Aktarımlar"].tap(); sleep(1); cek("aktarimlar")
+        app.tabBars.buttons["Ayarlar"].tap(); sleep(1); cek("ayarlar")
+        app.buttons["Siyah"].tap(); app.tabBars.buttons["Cihazlar"].tap(); sleep(1); cek("siyah")
+        app.tabBars.buttons["Ayarlar"].tap(); app.buttons["Açık"].tap(); app.tabBars.buttons["Cihazlar"].tap(); sleep(1); cek("acik")
+        app.buttons["Kodumu göster"].tap(); sleep(2); cek("kod")
+    }
+}

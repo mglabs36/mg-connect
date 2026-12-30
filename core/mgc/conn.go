@@ -104,19 +104,20 @@ func (h *Hello) clean() {
 // ---- gelen bağlantılar ----
 
 func (c *Core) acceptLoop() {
-	for {
-		n, err := c.ln.Accept()
+	for c.ctx.Err() == nil {
+		c.mu.Lock()
+		ln := c.ln
+		c.mu.Unlock()
+		n, err := ln.Accept()
 		if err != nil {
 			if c.ctx.Err() != nil {
 				return
 			}
 			time.Sleep(300 * time.Millisecond)
-			// iOS uygulamayı uyutunca dinleyiciyi kapatabilir, o zaman yeniden açılır
-			if errors.Is(err, net.ErrClosed) {
-				return
-			}
-			var ne net.Error
-			if !errors.As(err, &ne) || !ne.Timeout() {
+			c.mu.Lock()
+			same := c.ln == ln
+			c.mu.Unlock()
+			if same { // iOS uyuttuğu uygulamanın dinleyicisini kapatır
 				c.relisten()
 			}
 			continue
@@ -131,16 +132,18 @@ func (c *Core) acceptLoop() {
 	}
 }
 
+// relisten dinleyiciyi aynı kapıda yeniden açar.
 func (c *Core) relisten() {
-	l, err := net.Listen("tcp", c.ln.Addr().String())
-	if err != nil {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.ctx.Err() != nil {
 		return
 	}
-	c.mu.Lock()
-	old := c.ln
-	c.ln = l
-	c.mu.Unlock()
-	old.Close()
+	addr := c.ln.Addr().String()
+	c.ln.Close()
+	if l, err := net.Listen("tcp", addr); err == nil {
+		c.ln = l
+	}
 }
 
 func tune(n net.Conn) {

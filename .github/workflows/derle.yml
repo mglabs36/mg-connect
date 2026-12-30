@@ -57,3 +57,25 @@ jobs:
         working-directory: android
       - uses: actions/upload-artifact@v4
         with: { name: android-apk, path: android/app/build/outputs/apk/**/*.apk }
+  ios:
+    # Zipa'nın kullandığı makineyle aynı: burada geçen derleme Zipa'da da geçer
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          export DEVELOPER_DIR="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)/Contents/Developer"; xcodebuild -version
+          bash zipa-once.sh; brew install -q xcodegen; xcodegen generate
+          xcodebuild -project MGConnect.xcodeproj -scheme MGConnect -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO -quiet build
+          APP=/tmp/dd/Build/Products/Release-iphoneos/MGConnect.app; plutil -p "$APP/Info.plist"; ls -la "$APP" "$APP/PlugIns/Paylas.appex"; lipo -info "$APP/MGConnect"
+        working-directory: ios
+  ios-sinama:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          export DEVELOPER_DIR="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)/Contents/Developer"
+          brew install -q xcodegen; bash ios/dene.sh
+      - name: Görüntüler
+        if: always() && github.ref != 'refs/heads/main'
+        run: for f in /tmp/mgc-goruntu/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 60 "$f" --out /tmp/k.jpg >/dev/null; echo "GORUNTU $(basename "$f" .png) $(base64 -i /tmp/k.jpg | tr -d '\n')"; done

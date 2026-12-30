@@ -13,7 +13,7 @@ android {
     namespace = "com.mgconnect.app"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.mgconnect.app"
+        applicationId = "com.mglabs.mgconnect"
         minSdk = 29
         targetSdk = 35
         versionCode = 1

@@ -769,6 +769,21 @@ func TestSimultaneousDial(t *testing.T) {
 	}
 }
 
+func TestWakeKeepsListening(t *testing.T) {
+	a, b := newNode(t, "A", "linux"), newNode(t, "B", "ios")
+	pair(t, a, b)
+	for i := 0; i < 3; i++ {
+		b.must(map[string]any{"m": "wake"})
+	}
+	time.Sleep(700 * time.Millisecond)
+	c := newNode(t, "C", "android")
+	pair(t, c, b)
+	b.ln.Close() // sistem dinleyiciyi kendisi kapatırsa da toparlanır
+	time.Sleep(time.Second)
+	d := newNode(t, "D", "android")
+	pair(t, d, b)
+}
+
 func TestDiscoveryUDP(t *testing.T) {
 	mk := func(name string) *node {
 		d := t.TempDir()

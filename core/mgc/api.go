@@ -73,6 +73,9 @@ func (c *Core) call(raw []byte) (any, error) {
 		}
 		c.mu.Unlock()
 		c.netChanged()
+	case "wake": // uygulama uykudan uyandı: dinleyici ve bağlantılar ölmüş olabilir
+		c.relisten()
+		c.netChanged()
 	case "refresh":
 		c.mu.Lock()
 		c.retry = map[string]*retryState{}
