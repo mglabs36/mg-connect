@@ -38,6 +38,9 @@ jobs:
           bash linux/tests/dene.sh "$PWD/build/sonuc" /tmp/mgc-cli
       - if: always()
         run: tail -c 6000 build/sonuc/uygulama.txt || true
+      - name: Görüntüler
+        if: always() && github.ref != 'refs/heads/main'
+        run: bash linux/tests/goster.sh build/sonuc
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "fedora-${{ matrix.surum }}", path: "build/rpm/RPMS/**/*.rpm\nbuild/sonuc/*", if-no-files-found: ignore }
