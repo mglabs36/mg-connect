@@ -4,7 +4,7 @@ import XCTest
 final class Sinama: XCTestCase {
     let app = XCUIApplication()
     private func cek(_ ad: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/mgc-goruntu/ios-\(ad).png")) }
-    private func bekle(_ e: XCUIElement, _ s: TimeInterval = 20, _ m: String = "") { XCTAssert(e.waitForExistence(timeout: s), "yok: \(m) \(e)") }
+    private func bekle(_ e: XCUIElement, _ s: TimeInterval = 20, _ m: String = "") { if !e.waitForExistence(timeout: s) { cek("hata"); print("AGAC " + app.debugDescription.prefix(6000)); XCTFail("yok: \(m) \(e)") } }
 
     func testUctanUca() throws {
         continueAfterFailure = false
@@ -16,7 +16,7 @@ final class Sinama: XCTestCase {
         let f = app.textFields["adres"]; bekle(f); f.tap(); f.typeText("127.0.0.1:47811")
         app.buttons["Bağlan"].firstMatch.tap()
         let onay = app.buttons["Kod aynı, eşleştir"]; bekle(onay, 30); cek("eslesme"); onay.tap()
-        let kart = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Fedora'")).firstMatch; bekle(kart, 30)
+        let kart = app.descendants(matching: .any).matching(identifier: "cihaz").firstMatch; bekle(kart, 30)
         sleep(4); cek("ana"); kart.tap()
         bekle(app.buttons["Kumanda"]); cek("paylas")
         app.buttons["Kumanda"].tap(); bekle(app.staticTexts["Deneme Parçası"], 15); cek("kumanda")
