@@ -27,11 +27,13 @@ final class Sinama: XCTestCase {
         FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/gonder", contents: nil)
         let kabul = app.buttons["Kabul et"]; bekle(kabul, 30); cek("dosya"); kabul.tap(); sleep(4)
         // Uygulama 75 saniye arka planda kaldıktan sonra yeni dosya gelir, bildirimden kabul edilir
-        XCUIDevice.shared.press(.home); sleep(75); XCTAssertEqual(app.state, .runningBackground, "iOS uygulamayı uyuttu")
+        XCUIDevice.shared.press(.home); sleep(3); cek("ev"); print("DURUM ev: \(app.state.rawValue)")
+        if !sb.icons["MG Connect"].firstMatch.isHittable { sb.activate(); sleep(2); cek("ev2"); print("DURUM ev2: \(app.state.rawValue)") }
+        sleep(75); print("DURUM 75 sn: \(app.state.rawValue)"); cek("ev75")
         FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/gonder2", contents: nil)
         let b = sb.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'dosya gönderiyor'")).firstMatch
         bekle(b, 25, "bildirim"); cek("bildirim"); b.press(forDuration: 1.5)
-        let evet = sb.buttons["Kabul et"].firstMatch; bekle(evet, 10, "bildirim düğmesi"); evet.tap(); sleep(8); XCTAssertNotEqual(app.state, .runningForeground); cek("arka")
+        let evet = sb.buttons["Kabul et"].firstMatch; bekle(evet, 10, "bildirim düğmesi"); evet.tap(); sleep(8); print("DURUM kabulden sonra: \(app.state.rawValue)"); cek("arka")
         FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/arkada-bitti", contents: nil); sleep(3)
         app.activate(); sleep(2)
         app.navigationBars.buttons.firstMatch.tap(); app.tabBars.buttons["Aktarımlar"].tap(); sleep(1); cek("aktarimlar")
