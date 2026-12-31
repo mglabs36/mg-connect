@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	Version     = "0.1.3"
+	Version     = "0.1.4"
 	DefaultPort = 47810
 )
 
@@ -29,6 +29,7 @@ type Config struct {
 	Model       string   `json:"model"`
 	DownloadDir string   `json:"downloadDir"`
 	SyncDir     string   `json:"syncDir"`
+	Quiet       bool     `json:"quiet"` // arayüz ekranda olmadan başlatıldı
 	Caps        []string `json:"caps"`
 	Port        int      `json:"port"`
 	NoUDP       bool     `json:"noUDP"`    // iOS yayın paketine izin vermez, orada Bonjour kullanılır
@@ -84,6 +85,10 @@ type Core struct {
 	dirty     bool
 	evWake    chan struct{}
 	lastState time.Time
+	quiet     bool          // arayüz ekranda değil
+	poke      chan struct{} // kapanınca bekleyen döngüler uyanır
+	lostAt    time.Time     // son kopma
+	prog      chan struct{}
 }
 
 type retryState struct {
@@ -126,12 +131,15 @@ func Start(cfg Config) (*Core, error) {
 		s.DownloadDir = cfg.DownloadDir
 	}
 	if s.SyncDir == "" || cfg.OS != "linux" {
+		if cfg.OS == "android" && s.SyncDir != "" && s.SyncDir != cfg.SyncDir {
+			forgetSync(cfg.DataDir) // klasör başka yere taşındı, eksik dosyalar silinmiş sayılmasın
+		}
 		s.SyncDir = cfg.SyncDir
 	}
-	c := &Core{cfg: cfg, idn: idn, d: d, conns: map[string]*conn{}, seen: map[string]*found{}, dialing: map[string]bool{}, retry: map[string]*retryState{},
+	c := &Core{quiet: cfg.Quiet, cfg: cfg, idn: idn, d: d, conns: map[string]*conn{}, seen: map[string]*found{}, dialing: map[string]bool{}, retry: map[string]*retryState{},
 		transfers: map[string]*Transfer{}, past: map[string]string{}, waiters: map[string]chan net.Conn{}, calls: map[string]chan Msg{}, hostReqs: map[string]hostReq{},
 		pairBlock: map[string]time.Time{}, streams: map[string]*stream{}, syncs: map[string]*syncState{}, hashes: map[string]hashEntry{},
-		saveCh: make(chan struct{}, 1), inbound: make(chan struct{}, 32), evWake: make(chan struct{}, 1)}
+		saveCh: make(chan struct{}, 1), inbound: make(chan struct{}, 32), evWake: make(chan struct{}, 1), poke: make(chan struct{}), prog: make(chan struct{}, 1)}
 	c.ctx, c.cancel = context.WithCancel(context.Background())
 	if err := c.listen(); err != nil {
 		return nil, err
@@ -263,6 +271,10 @@ func (c *Core) touch() {
 	c.dirty = true
 	c.evMu.Unlock()
 	c.wake()
+	select {
+	case c.prog <- struct{}{}:
+	default:
+	}
 }
 
 func (c *Core) wake() {

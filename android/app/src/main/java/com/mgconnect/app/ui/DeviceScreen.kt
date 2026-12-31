@@ -154,6 +154,11 @@ private fun Share(d: Device, st: State, camera: () -> Unit) = Column(verticalArr
     }
     if (d.has("camera.view")) Action("Kamerayı bilgisayarda göster", Icons.Rounded.Videocam, d.connected && d.can("camera"), Modifier.fillMaxWidth(), camera)
     if (d.perms["sync"] == true) Action(if (d.sync?.busy == true) "Eşitleniyor…" else "Klasörü şimdi eşitle", Icons.Rounded.Sync, d.connected && d.sync?.busy != true, Modifier.fillMaxWidth()) { Core.post("sync.now") { put("device", d.id) } }
+    if (d.perms["sync"] == true) Dim(when {
+        d.connected && !d.can("sync") -> "${d.name} cihazında da bu telefon için “Klasör eşitleme” iznini aç."
+        else -> "Klasör: " + (if (Core.syncDir?.path?.contains("/Download/") == true) "İndirilenler / MG Connect / Eşitleme" else "Dosyalar uygulamasında MG Connect") +
+            (d.sync?.last?.takeIf { it > 0 }?.let { ". Son eşitleme " + ago(it) } ?: "") + ". Dosya koyduktan sonra düğmeye basarsan hemen gider."
+    })
     d.sync?.err?.takeIf { it.isNotEmpty() }?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     val send = { if (text.isNotBlank()) { val t = text; Core.scope.launch { try { Core.call("text") { put("device", d.id); put("text", t) }; text = ""; Core.toasts.tryEmit("Gönderildi") } catch (e: CoreError) { Core.toasts.tryEmit(e.message ?: "") } } } }
     OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("Metin ya da bağlantı") }, enabled = d.connected, maxLines = 5, shape = MaterialTheme.shapes.medium,
@@ -299,7 +304,7 @@ private fun Perms(d: Device, back: () -> Unit) = Column(verticalArrangement = Ar
         for ((k, t, n) in listOf(
             Triple("files", "Dosya gönderme", "Gelen her dosya yine sana sorulur"), Triple("text", "Metin ve bağlantı gönderme", ""), Triple("info", "Pil ve depolama bilgisi", ""),
             Triple("clipboard", "Pano paylaşımı", "MG Connect ekrandayken kendiliğinden, arka planda bildirimdeki “Panoyu gönder” düğmesiyle çalışır"),
-            Triple("notifications", "Telefon bildirimlerini alma", "Android ayrıca bildirim erişimi ister"), Triple("sync", "Klasör eşitleme", "Klasör, Dosyalar uygulamasında MG Connect adıyla görünür. Silme aktarılmaz"),
+            Triple("notifications", "Telefon bildirimlerini alma", "Android ayrıca bildirim erişimi ister"), Triple("sync", "Klasör eşitleme", "Eşitleme klasöründeki dosyalar iki cihazda aynı tutulur. İki cihazda da açık olmalı. Silme aktarılmaz"),
         )) SwitchRow(t, n, d.perms[k] == true) { v ->
             set(k, v)
             if (k == "notifications" && v && !com.mgconnect.app.NotifListener.allowed(c)) runCatching { c.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }

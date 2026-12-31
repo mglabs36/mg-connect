@@ -11,6 +11,9 @@ import UserNotifications
     private var calar: AVAudioPlayer?
     private var nobet: Timer?
     private var acik = false
+    private var sonBagli = Date()
+    /// Bağlı cihaz yokken telefonu bu kadar uyanık tutar
+    private static let bosSure: TimeInterval = 30 * 60
 
     private init() {
         let n = NotificationCenter.default
@@ -21,8 +24,15 @@ import UserNotifications
 
     func basla() {
         guard Self.istenen, !acik else { return }
-        acik = true; canlandir()
-        nobet = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { _ in MainActor.assumeIsolated { ArkaPlan.ortak.canlandir() } }
+        acik = true; sonBagli = Date(); canlandir()
+        nobet = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { _ in MainActor.assumeIsolated { ArkaPlan.ortak.yokla() } }
+        nobet?.tolerance = 10
+    }
+    private func yokla() {
+        let d = Cekirdek.ortak.durum
+        if d.eslesen.contains(where: \.connected) || d.transfers.contains(where: { $0.state == "active" }) { sonBagli = Date() }
+        // Ev dışında ya da bilgisayar kapalıyken boşuna pil harcanmaz, telefon uygulamayı uyutabilir
+        if Date().timeIntervalSince(sonBagli) > Self.bosSure { dur() } else { canlandir() }
     }
     func dur() {
         guard acik else { return }

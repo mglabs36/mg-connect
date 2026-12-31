@@ -63,15 +63,18 @@ object Core {
     private var wake: PowerManager.WakeLock? = null
     private var netJob: Job? = null
     lateinit var inbox: Inbox private set
+    @Volatile var syncDir: File? = null; private set
+    @Volatile private var visible = false
 
     fun start(a: Application) {
         app = a
         inbox = Inbox(a)
-        val base = a.getExternalFilesDir(null) ?: a.filesDir
+        syncDir = inbox.syncDir()
         val cfg = buildJsonObject {
             put("dataDir", File(a.noBackupFilesDir, "mgc").path)
-            put("downloadDir", inbox.target().path); put("syncDir", File(base, "Eşitleme").path)
+            put("downloadDir", inbox.target().path); put("syncDir", syncDir!!.path)
             put("name", Sys.Global.getString(a.contentResolver, Sys.Global.DEVICE_NAME) ?: Build.MODEL)
+            put("quiet", true) // ekran açılınca visible(true) gelir
             put("os", "android"); put("model", "${Build.MANUFACTURER} ${Build.MODEL}")
             put("caps", JsonArray(listOf("info", "files", "text", "clipboard", "notif.send", "camera.send", "sync").map { JsonPrimitive(it) }))
         }
@@ -79,7 +82,7 @@ object Core {
         if (r["ok"]?.jsonPrimitive?.booleanOrNull != true) { error.value = r.str("e"); return }
         thread(name = "mgc-olay", isDaemon = true) {
             while (true) {
-                val b = Native.nextEvent(1000)
+                val b = Native.nextEvent(60_000)
                 if (b.isEmpty()) continue
                 runCatching {
                     val o = json.parseToJsonElement(String(b)).jsonObject
@@ -91,8 +94,19 @@ object Core {
         scope.launch {
             val s = json.decodeFromJsonElement<State>(call("state"))
             onState(s)
-            nsd = Nsd(a, s.self.id, s.self.port).also { it.start(s.self.name) }
+            nsd = Nsd(a, s.self.id, s.self.port).also { it.search = visible; it.start(s.self.name) }
         }
+    }
+
+    /**
+     * Uygulama ekrandan gidince çekirdek seyrek yoklar ve yeni cihaz aranmaz. Eşleşmiş cihazlar telefona adresinden ulaştığı için bağlantı sürer.
+     * Yayın kilidi açık kalırsa telefon ağdaki bütün yayınlar için uyanır.
+     */
+    fun visible(on: Boolean) {
+        visible = on
+        post("ui", true) { put("on", visible) }
+        multicast?.let { runCatching { if (on) it.acquire() else it.release() } }
+        nsd?.let { if (it.search != on) { it.search = on; it.restart() } }
     }
 
     private fun onState(s: State) {
@@ -116,7 +130,7 @@ object Core {
             "pair.failed", "unpaired" -> toasts.tryEmit("${o.str("name")}: ${o.str("text")}")
             "paired" -> toasts.tryEmit("${o.str("name")} eşleşti")
             "error" -> toasts.tryEmit(o.str("text"))
-            "transfer.end" -> if (o.str("kind") != "sync") when (o.str("state")) {
+            "transfer.end" -> if (o.str("kind") == "sync") { if (o.str("dir") == "in" && o.str("state") == "done") scope.launch(Dispatchers.IO) { runCatching { syncDir?.let(inbox::scanSync) } } } else when (o.str("state")) {
                 "done" -> toasts.tryEmit(if (o.str("dir") == "in") "${o.str("name")} alındı" else "${o.str("name")} gönderildi")
                 "rejected" -> if (o.str("dir") == "out") toasts.tryEmit("${o.str("peer")} dosyayı kabul etmedi")
                 "failed" -> toasts.tryEmit("${o.str("name")}: ${o.str("err")}")
@@ -127,7 +141,7 @@ object Core {
     }
 
     /** Klasör ya da depolama izni değişince çağrılır. */
-    fun folderChanged() { scope.launch { val p = withContext(Dispatchers.IO) { inbox.target().path }; post("settings") { putJsonObject("set") { put("downloadDir", p) } } } }
+    fun folderChanged() { scope.launch { val (p, s) = withContext(Dispatchers.IO) { inbox.target().path to inbox.syncDir() }; syncDir = s; post("settings") { putJsonObject("set") { put("downloadDir", p); put("syncDir", s.path) } } } }
 
     /** Başarısızsa CoreError atar. */
     suspend fun call(m: String, f: JsonObjectBuilder.() -> Unit = {}): JsonElement = withContext(io) {
@@ -160,7 +174,7 @@ object Core {
     private fun watchNetwork() {
         val cm = app.getSystemService(ConnectivityManager::class.java)
         // Yayın paketlerini almak için gerekli
-        multicast = app.getSystemService(WifiManager::class.java)?.createMulticastLock("mgconnect")?.apply { setReferenceCounted(false); runCatching { acquire() } }
+        multicast = app.getSystemService(WifiManager::class.java)?.createMulticastLock("mgconnect")?.apply { setReferenceCounted(false); if (visible) runCatching { acquire() } }
         cm.registerNetworkCallback(NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET).build(),
             object : ConnectivityManager.NetworkCallback() {
                 override fun onLinkPropertiesChanged(n: Network, l: LinkProperties) = netChanged()

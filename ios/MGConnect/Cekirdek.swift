@@ -54,7 +54,7 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
         Thread.detachNewThread { [weak self] in
             struct Olay: Decodable { var type: String; var state: Durum? }
             while true {
-                let d = al(MGCNextEvent(1000))
+                let d = al(MGCNextEvent(60000))
                 guard !d.isEmpty else { continue }
                 let o = try? JSONDecoder().decode(Olay.self, from: d)
                 if let s = o?.state { DispatchQueue.main.async { self?.yeni(s) } } else if let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] { DispatchQueue.main.async { self?.olay(j) } }
@@ -206,12 +206,14 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
     func one() {
         ArkaPlan.ortak.dur()
         arkaBitir()
-        if let p = bekleyenPano { UIPasteboard.general.string = p; bekleyenPano = nil; haber = "Bilgisayarın panosu kopyalandı" }
+        if let p = bekleyenPano { UIPasteboard.general.string = p; bekleyenPano = nil; haber = "Gelen pano kopyalandı" }
+        yolla("ui", ["on": true], sessiz: true)
         // iOS uyuttuğu uygulamanın bağlantılarını kapatır
         if uyudu { uyudu = false; yolla("wake", sessiz: true); kesif?.yenile() }
     }
     func arkaya() {
         uyudu = true
+        yolla("ui", ["on": false], sessiz: true)
         if !durum.eslesen.isEmpty { ArkaPlan.ortak.basla() }
         guard durum.transfers.contains(where: { $0.state == "active" }), arka == .invalid else { return }
         // Sistem yaklaşık 30 saniye tanır; iOS 26'da uzun aktarım ayrıca UzunAktarim ile sürer
@@ -239,16 +241,19 @@ private func metinle(_ d: Data, _ f: (UnsafeMutablePointer<CChar>) -> UnsafeMuta
             }
         }
     }
+    private static func baslik(_ l: [Aktarim]) -> String {
+        l.allSatisfy { $0.dir == "in" } ? "Dosya alınıyor" : l.allSatisfy { $0.dir == "out" } ? "Dosya gönderiliyor" : "Dosyalar aktarılıyor"
+    }
     static func guncelle(_ l: [Aktarim]) {
         guard let k = kimlik else { return }
         if l.isEmpty { gorev?.setTaskCompleted(success: true); gorev = nil; istendi = false; return }
         let toplam = l.reduce(0) { $0 + $1.total }, biten = l.reduce(0) { $0 + $1.done }
         if let g = gorev {
             g.progress.totalUnitCount = Int64(max(1, toplam)); g.progress.completedUnitCount = Int64(biten)
-            g.updateTitle("Dosya aktarılıyor", subtitle: "\(boyut(biten)) / \(boyut(toplam))")
+            g.updateTitle(baslik(l), subtitle: "\(boyut(biten)) / \(boyut(toplam))")
         } else if !istendi, UIApplication.shared.applicationState == .active, toplam > 20_000_000, l.contains(where: { $0.state == "active" }) {
             istendi = true
-            let r = BGContinuedProcessingTaskRequest(identifier: k, title: "Dosya aktarılıyor", subtitle: l[0].name)
+            let r = BGContinuedProcessingTaskRequest(identifier: k, title: baslik(l), subtitle: l[0].name)
             r.strategy = .queue
             try? BGTaskScheduler.shared.submit(r)
         }

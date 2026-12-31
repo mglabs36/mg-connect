@@ -86,7 +86,7 @@ struct AnaEkran: View {
                     }
                     ForEach(d.eslesen, id: \.eslesenNo) { x in NavigationLink(value: x.id) { CihazKarti(d: x) }.buttonStyle(.plain).accessibilityIdentifier("cihaz") }
                     ForEach(d.transfers) { AktarimKarti(t: $0) }
-                    HStack(spacing: 10) { Bolum("Yakındaki cihazlar"); if d.yakin.isEmpty { ProgressView().controlSize(.small) } }
+                    HStack(spacing: 10) { Bolum("Yakındaki cihazlar"); if d.yakin.isEmpty, bagli == 0 { ProgressView().controlSize(.small) } }
                     if d.yakin.isEmpty { Not("Aranıyor. Yerel ağ iznini vermediysen iPhone Ayarları'nda MG Connect için aç. QR kodu ya da IP adresiyle de ekleyebilirsin.") }
                     ForEach(d.yakin, id: \.yakinNo) { x in
                         Kart(dolgu: 14) {

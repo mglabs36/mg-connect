@@ -50,6 +50,12 @@ final class Sinama: XCTestCase {
             XCTAssert(FileManager.default.fileExists(atPath: "/tmp/mgc-goruntu/alindi\(no)"), "arka planda gönderme \(no) bitmedi"); XCTAssertEqual(app.state.rawValue, 3)
             sleep(2); cek("gonderildi\(no)"); FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/one\(no)", contents: nil); app.activate(); sleep(3)
         }
+        // Klasör eşitleme: bu iPhone'da açılır, bilgisayar.py diğer yanı açar ve iki yöne dosya koyar
+        app.buttons["İzinler"].firstMatch.tap(); let es = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Klasör eşitleme'")).firstMatch; bekle(es); if !es.isHittable { app.swipeUp() }
+        es.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap(); sleep(1); XCTAssertEqual(es.value as? String, "1")
+        FileManager.default.createFile(atPath: "/tmp/mgc-goruntu/esitle", contents: nil)
+        let son = Date(); while !FileManager.default.fileExists(atPath: "/tmp/mgc-goruntu/esitlendi"), Date().timeIntervalSince(son) < 60 { sleep(1) }
+        app.buttons["Paylaş"].firstMatch.tap(); sleep(1); cek("esitleme"); XCTAssert(FileManager.default.fileExists(atPath: "/tmp/mgc-goruntu/esitlendi"), "klasör eşitlenmedi")
         app.navigationBars.buttons.firstMatch.tap(); app.tabBars.buttons["Aktarımlar"].tap(); sleep(1); cek("aktarimlar")
         app.tabBars.buttons["Ayarlar"].tap(); sleep(1); cek("ayarlar"); XCTAssertEqual(app.staticTexts["surum"].firstMatch.label, "MG Connect 7.8.9")
         app.buttons["Siyah"].tap(); app.tabBars.buttons["Cihazlar"].tap(); sleep(1); cek("siyah")

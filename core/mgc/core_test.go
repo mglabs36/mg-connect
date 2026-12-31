@@ -3,6 +3,7 @@ package mgc
 import (
 	"bytes"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
@@ -742,6 +743,64 @@ func TestSync(t *testing.T) {
 	m, _ := filepath.Glob(A + "not (çakışma*")
 	if len(m) != 1 || rd(m[0]) != "A değiştirdi" {
 		t.Fatal("çakışma kopyası yok", m, rd(m[0]), "/", rd(m[len(m)-1]))
+	}
+}
+
+// Klasör değişince eldeki dosyalar silinmiş sayılmaz, yeni klasöre yeniden iner
+func TestSyncMoved(t *testing.T) {
+	a, b := newNode(t, "A", "ios"), newNode(t, "B", "android")
+	pair(t, a, b)
+	write(t, a.dir+"/sync/not.txt", []byte("bir"))
+	b.perm(a.ID(), PermSync, true)
+	a.perm(b.ID(), PermSync, true)
+	until(t, "ilk eşitleme", func() bool { x, _ := os.ReadFile(b.dir + "/sync/not.txt"); return string(x) == "bir" })
+	b.must(map[string]any{"m": "settings", "set": map[string]any{"syncDir": b.dir + "/yeni/Eşitleme"}})
+	until(t, "yeni klasör", func() bool { x, _ := os.ReadFile(b.dir + "/yeni/Eşitleme/not.txt"); return string(x) == "bir" })
+}
+
+// İstenip gelmeyen dosya yeniden istenir
+func TestSyncStuck(t *testing.T) {
+	a, b := newNode(t, "A", "ios"), newNode(t, "B", "android")
+	pair(t, a, b)
+	b.perm(a.ID(), PermSync, true)
+	a.perm(b.ID(), PermSync, true)
+	until(t, "bağlantı", func() bool { return b.dev(a.ID()).Sync != nil && b.dev(a.ID()).Sync.Last > 0 })
+	h := fmt.Sprintf("%x", sha256.Sum256([]byte("bir")))
+	b.mu.Lock()
+	s := b.syncStateL(a.ID())
+	s.pending["not.txt"], s.asked = h, time.Now().Add(-time.Minute)
+	b.mu.Unlock()
+	write(t, a.dir+"/sync/not.txt", []byte("bir"))
+	b.syncScan()
+	until(t, "yeniden isteme", func() bool { x, _ := os.ReadFile(b.dir + "/sync/not.txt"); return string(x) == "bir" })
+}
+
+// Uygulama arkadayken seyrek yoklanan bağlantı kopmaz, öne gelince hemen canlanır, dosya da gider
+func TestQuiet(t *testing.T) {
+	e, q := pingEvery, pingQuiet
+	pingEvery, pingQuiet = 200*time.Millisecond, 700*time.Millisecond
+	a, b := newNode(t, "A", "ios"), newNode(t, "B", "android")
+	t.Cleanup(func() { a.Stop(); b.Stop(); pingEvery, pingQuiet = e, q })
+	pair(t, a, b)
+	a.mu.Lock()
+	k := a.conns[b.ID()]
+	a.mu.Unlock()
+	for i := 0; i < 12; i++ {
+		a.must(map[string]any{"m": "ui", "on": i%3 == 0})
+		b.must(map[string]any{"m": "ui", "on": i%4 == 0})
+		time.Sleep(time.Duration(100+i*130) * time.Millisecond)
+		if i%5 == 4 {
+			a.sendTo(b.ID(), Msg{T: "bos"})
+		}
+	}
+	write(t, a.dir+"/x.bin", random(3<<20))
+	a.send(b.ID(), a.dir+"/x.bin")
+	b.answer(b.prompt("files"), true)
+	until(t, "arkada aktarım", func() bool { _, err := os.Stat(b.dir + "/in/x.bin"); return err == nil })
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.conns[b.ID()] != k {
+		t.Fatal("bağlantı koptu")
 	}
 }
 

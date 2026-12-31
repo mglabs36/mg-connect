@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -207,7 +208,7 @@ private fun Home(st: State, p: PaddingValues, open: (String) -> Unit, scan: () -
         }
         items(st.transfers, { it.id }) { TransferCard(it, Modifier.animateItem()) }
         item {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Section("Yakındaki cihazlar"); if (st.nearby.isEmpty()) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Section("Yakındaki cihazlar"); if (st.nearby.isEmpty() && on == 0) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) }
             if (st.nearby.isEmpty()) Dim("Aranıyor. Cihaz görünmüyorsa QR kodu ya da IP adresiyle ekleyebilirsin.")
         }
         items(st.nearby, { it.id }) { d ->
@@ -223,8 +224,8 @@ private fun Home(st: State, p: PaddingValues, open: (String) -> Unit, scan: () -
             Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (st.paired.isNotEmpty()) FilledTonalButton(scan, Modifier.fillMaxWidth().height(48.dp)) { Icon(Icons.Rounded.QrCodeScanner, null, Modifier.size(20.dp)); Gap(8.dp); Text("QR kodu okut") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(showQr, Modifier.weight(1f).height(48.dp)) { Icon(Icons.Rounded.QrCode2, null, Modifier.size(20.dp)); Gap(8.dp); Text("Kodumu göster") }
-                    FilledTonalButton(manual, Modifier.weight(1f).height(48.dp)) { Icon(Icons.Rounded.Lan, null, Modifier.size(20.dp)); Gap(8.dp); Text("IP ile ekle") }
+                    FilledTonalButton(showQr, Modifier.weight(1.25f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) { Icon(Icons.Rounded.QrCode2, null, Modifier.size(20.dp)); Gap(6.dp); Text("Kodumu göster", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                    FilledTonalButton(manual, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) { Icon(Icons.Rounded.Lan, null, Modifier.size(20.dp)); Gap(6.dp); Text("IP ile ekle", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }

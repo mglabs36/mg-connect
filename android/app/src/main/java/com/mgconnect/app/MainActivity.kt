@@ -80,10 +80,11 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         visible = true
+        Core.visible(true)
         ConnService.apply(this)
         Core.post("refresh", true)
     }
-    override fun onStop() { visible = false; super.onStop() }
+    override fun onStop() { visible = false; Core.visible(false); super.onStop() }
 
     // Android panoyu yalnızca pencere odaktayken okutur
     override fun onWindowFocusChanged(has: Boolean) {

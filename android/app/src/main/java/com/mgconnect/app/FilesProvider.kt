@@ -9,12 +9,13 @@ import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
 import android.provider.DocumentsProvider
 import android.webkit.MimeTypeMap
+import com.mgconnect.app.core.Core
 import java.io.File
 import java.io.FileNotFoundException
 
 /** Eşitleme klasörünü telefonun Dosyalar uygulamasında "MG Connect" olarak gösterir. */
 class FilesProvider : DocumentsProvider() {
-    private val root get() = File(context!!.getExternalFilesDir(null) ?: context!!.filesDir, "Eşitleme").apply { mkdirs() }.canonicalFile
+    private val root get() = (Core.syncDir ?: File(context!!.getExternalFilesDir(null) ?: context!!.filesDir, "Eşitleme")).apply { mkdirs() }.canonicalFile
     private val rootCols = arrayOf(Root.COLUMN_ROOT_ID, Root.COLUMN_DOCUMENT_ID, Root.COLUMN_TITLE, Root.COLUMN_SUMMARY, Root.COLUMN_ICON, Root.COLUMN_FLAGS, Root.COLUMN_AVAILABLE_BYTES)
     private val docCols = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED, Document.COLUMN_FLAGS)
     override fun onCreate() = true

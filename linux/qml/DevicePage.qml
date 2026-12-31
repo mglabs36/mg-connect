@@ -56,6 +56,11 @@ Flickable {
             Btn { text: "Panoyu gönder"; ico: "edit-paste"; enabled: !!page.d.connected; onClicked: backend.sendClipboard(page.d.id) }
             Btn { text: "Şimdi eşitle"; ico: "folder-sync"; visible: !!(page.d.perms || {}).sync; enabled: !!page.d.connected; onClicked: backend.call({ m: "sync.now", device: page.d.id }) }
         }
+        Text {
+            width: parent.width; wrapMode: Text.Wrap; color: Theme.dim; font.pixelSize: 13; visible: !!(page.d.perms || {}).sync
+            text: page.d.connected && !(page.d.granted || {}).sync ? page.d.name + " cihazında da bu bilgisayar için “Klasör eşitleme” iznini aç."
+                : "Eşitleme klasörü: " + ((win.st.settings || {}).syncDir || "") + (page.d.sync && page.d.sync.last ? ". Son eşitleme " + Theme.ago(page.d.sync.last) : "")
+        }
         RowLayout {
             width: parent.width; spacing: 10
             Field { id: tx; Layout.fillWidth: true; placeholderText: "Metin ya da bağlantı gönder"; enabled: !!page.d.connected; onAccepted: snd.clicked() }

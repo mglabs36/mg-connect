@@ -123,27 +123,42 @@ func (t *Transfer) viewL(c *Core) TransferView {
 	return v
 }
 
+// progressLoop yalnızca aktarım sürerken çalışır, boştayken bir değişiklik olana kadar uyur.
 func (c *Core) progressLoop() {
-	tick := time.NewTicker(250 * time.Millisecond)
-	defer tick.Stop()
 	last := time.Now()
+	busy := false
 	for {
-		select {
-		case <-c.ctx.Done():
-			return
-		case <-tick.C:
+		if busy {
+			select {
+			case <-c.ctx.Done():
+				return
+			case <-time.After(250 * time.Millisecond):
+			}
+		} else {
+			select {
+			case <-c.ctx.Done():
+				return
+			case <-c.prog:
+			}
 		}
 		now := time.Now()
 		dt := now.Sub(last).Seconds()
+		if !busy {
+			dt = 0
+		}
 		last = now
 		c.mu.Lock()
-		any := false
+		busy = false
 		for _, t := range c.transfers {
 			if t.State != "active" {
 				t.speed, t.lastDone = 0, t.done()
 				continue
 			}
-			any = true
+			busy = true
+			if dt <= 0 {
+				t.lastDone = t.done()
+				continue
+			}
 			d := t.done()
 			v := max(float64(d-t.lastDone)/dt, 0)
 			t.lastDone = d
@@ -154,7 +169,7 @@ func (c *Core) progressLoop() {
 			}
 		}
 		c.mu.Unlock()
-		if any {
+		if busy && dt > 0 {
 			c.touch()
 		}
 	}

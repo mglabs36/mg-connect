@@ -4,6 +4,9 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 
 ApplicationWindow {
+    // Pencere kapalıyken çekirdek seyrek çalışır
+    onVisibleChanged: backend.call({ m: "ui", on: visible })
+    Component.onCompleted: backend.call({ m: "ui", on: visible })
     id: win
     property var st: backend.state
     property string page: "home"

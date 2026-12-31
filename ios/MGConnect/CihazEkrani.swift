@@ -69,9 +69,13 @@ struct PaylasSayfasi: View {
                 // Sistem düğmesi olduğu için iOS her seferinde pano izni sormaz
                 PasteButton(payloadType: String.self) { l in if let t = l.first { Task { @MainActor in c.yolla("clip.send", ["device": d.id, "text": t]) } } }.buttonBorderShape(.roundedRectangle(radius: 16)).controlSize(.large).disabled(!d.connected || !d.izinli("clipboard")).accessibilityLabel("Panoyu gönder")
             }
-            Not(d.izinli("clipboard") ? "Yapıştır düğmesi, iPhone'da kopyaladığın metni bilgisayarın panosuna koyar." : "Panoyu göndermek için bilgisayarda bu telefonun pano iznini aç.")
+            Not(d.izinli("clipboard") ? "Yapıştır düğmesi, iPhone'da kopyaladığın metni diğer cihazın panosuna koyar." : "Panoyu göndermek için \(d.name) cihazında bu telefonun pano iznini aç.")
             if d.yapar("camera.view") { Button { kamera = true } label: { Label("Kamerayı bilgisayarda göster", systemImage: "video.fill") }.buttonStyle(YanDugme()).disabled(!d.connected || !d.izinli("camera")) }
             if d.perms["sync"] == true { Button { c.yolla("sync.now", ["device": d.id]) } label: { Label(d.sync?.busy == true ? "Eşitleniyor…" : "Klasörü şimdi eşitle", systemImage: "arrow.triangle.2.circlepath") }.buttonStyle(YanDugme()).disabled(!d.connected || d.sync?.busy == true) }
+            if d.perms["sync"] == true {
+                Not(d.connected && !d.izinli("sync") ? "\(d.name) cihazında da bu telefon için “Klasör eşitleme” iznini aç."
+                    : "Klasör: Dosyalar / MG Connect / Eşitleme" + ((d.sync?.last ?? 0) > 0 ? ". Son eşitleme \(once(d.sync!.last))" : "") + ". Dosya koyduktan sonra MG Connect'i açınca gider.")
+            }
             if let e = d.sync?.err { Text(e).font(.subheadline).foregroundStyle(Color.kotu) }
             HStack(alignment: .bottom, spacing: 10) {
                 TextField("Metin ya da bağlantı", text: $metin, axis: .vertical).lineLimit(1...5).padding(14).background(Color.kabarik, in: .rect(cornerRadius: 16, style: .continuous))
@@ -256,7 +260,7 @@ struct Izinler: View {
         VStack(alignment: .leading, spacing: 12) {
             Kart {
                 Bolum("Bu iPhone'da neler yapabilir")
-                ForEach([("files", "Dosya gönderme", "Gelen her dosya yine sana sorulur"), ("text", "Metin ve bağlantı gönderme", ""), ("info", "Pil ve depolama bilgisi", ""), ("clipboard", "Pano alma", "Bilgisayarda kopyaladığın metin, MG Connect ekrandayken bu iPhone'un panosuna yazılır"), ("sync", "Klasör eşitleme", "Dosyalar'daki MG Connect / Eşitleme klasörü iki cihazda aynı tutulur. Silme aktarılmaz")], id: \.0) { k, t, n in
+                ForEach([("files", "Dosya gönderme", "Gelen her dosya yine sana sorulur"), ("text", "Metin ve bağlantı gönderme", ""), ("info", "Pil ve depolama bilgisi", ""), ("clipboard", "Pano alma", "Diğer cihazda kopyaladığın metin, MG Connect ekrandayken bu iPhone'un panosuna yazılır"), ("sync", "Klasör eşitleme", "Dosyalar'daki MG Connect / Eşitleme klasörü iki cihazda aynı tutulur. İki cihazda da açık olmalı. Silme aktarılmaz")], id: \.0) { k, t, n in
                     Toggle(isOn: Binding(get: { d.perms[k] == true }, set: { c.yolla("device.perms", ["device": d.id, "perms": [k: $0]]) })) { VStack(alignment: .leading, spacing: 1) { Text(t); if !n.isEmpty { Text(n).font(.footnote).foregroundStyle(.secondary) } } }.padding(.vertical, 4)
                 }
             }
@@ -300,7 +304,7 @@ struct Ayarlar: View {
                     }.fileImporter(isPresented: $sec, allowedContentTypes: [.folder]) { r in if case .success(let u) = r { c.klasorSec(u); klasor = c.klasorAdi } }
                     Kart {
                         Bolum("Arka plan")
-                        Toggle(isOn: $arka) { VStack(alignment: .leading, spacing: 1) { Text("Arka planda bağlı kal"); Text("MG Connect ekranda değilken de dosya gönderir ve alır. Pil kullanımını artırır. Uygulamayı yukarı kaydırıp kapatırsan durur.").font(.footnote).foregroundStyle(.secondary) } }
+                        Toggle(isOn: $arka) { VStack(alignment: .leading, spacing: 1) { Text("Arka planda bağlı kal"); Text("MG Connect ekranda değilken de dosya gönderir ve alır. Pil kullanımını artırır. Yarım saat hiçbir cihaz bağlı olmazsa kendiliğinden durur, MG Connect'i açınca sürer. Uygulamayı yukarı kaydırıp kapatırsan da durur.").font(.footnote).foregroundStyle(.secondary) } }
                             .onChange(of: arka) { _, v in ArkaPlan.istenen = v; if v { Bildirim.ortak.izinIste() } }
                     }
                     Kart { Bolum("İzinler"); Not("Cihazlar bulunmuyorsa Yerel Ağ izni açık olmalı."); Button("iPhone ayarlarını aç") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }.buttonStyle(YanDugme()) }

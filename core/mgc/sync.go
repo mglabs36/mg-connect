@@ -38,6 +38,9 @@ type hashEntry struct {
 type syncState struct {
 	base    map[string]string // son eşitlemede iki tarafta da aynı olan içerik
 	pending map[string]string // istediğimiz dosyalar: yol -> beklenen özet
+	asked   time.Time         // son isteme
+	retry   int               // başarısız turdan sonra yapılan yeni denemeler
+	again   bool
 	last    int64
 	sig     string
 	busy    bool
@@ -78,6 +81,47 @@ func (c *Core) syncStateL(dev string) *syncState {
 		c.syncs[dev] = s
 	}
 	return s
+}
+
+func forgetSync(dir string) {
+	l, _ := filepath.Glob(filepath.Join(dir, "sync-*.json"))
+	for _, f := range l {
+		os.Remove(f)
+	}
+}
+
+// syncMovedL eşitleme klasörü değişince çağrılır. Eski klasörün kaydı kalırsa yeni klasörde olmayan dosyalar silinmiş sayılırdı.
+func (c *Core) syncMovedL() {
+	forgetSync(c.cfg.DataDir)
+	for _, s := range c.syncs {
+		s.base, s.pending, s.sig = map[string]string{}, map[string]string{}, ""
+	}
+	for id := range c.conns {
+		if c.allowedL(id, PermSync) {
+			c.bg(func() { c.syncNow(id, true, true) })
+		}
+	}
+}
+
+// dropStaleL istenip hiç gelmeyen dosyaları yeniden istenebilir yapar. Süren bir aktarımdakilere dokunmaz.
+func (c *Core) dropStaleL(dev string, s *syncState) {
+	if len(s.pending) == 0 || time.Since(s.asked) < 30*time.Second {
+		return
+	}
+	live := map[string]bool{}
+	for _, t := range c.transfers {
+		if t.Device == dev && t.Dir == "in" && t.Kind == "sync" && !t.final() {
+			for _, f := range t.Files {
+				live[f.Path] = true
+			}
+		}
+	}
+	for p := range s.pending {
+		if !live[p] {
+			delete(s.pending, p)
+			s.again = true
+		}
+	}
 }
 
 func fileHash(p string) (string, error) {
@@ -191,21 +235,34 @@ func (c *Core) syncNow(dev string, reply, force bool) error {
 
 func (c *Core) syncOnConnect(dev string) {
 	if c.allowed(dev, PermSync) {
+		c.mu.Lock()
+		s := c.syncStateL(dev)
+		s.asked, s.retry = time.Time{}, 0
+		c.dropStaleL(dev, s)
+		s.again = false
+		c.mu.Unlock()
 		c.bg(func() { c.syncNow(dev, true, true) })
 	}
 }
 
 func (c *Core) syncScan() {
 	c.mu.Lock()
-	var l []string
+	l := map[string]bool{}
 	for id := range c.conns {
 		if c.allowedL(id, PermSync) {
-			l = append(l, id)
+			s := c.syncStateL(id)
+			c.dropStaleL(id, s)
+			// Eksik kalan dosya varsa karşı tarafın listesi yeniden istenir, bitmeyen bir hatada sonsuza dek denenmez
+			l[id] = s.again && s.retry < 5
+			if l[id] {
+				s.again = false
+				s.retry++
+			}
 		}
 	}
 	c.mu.Unlock()
-	for _, id := range l {
-		c.bg(func() { c.syncNow(id, false, false) })
+	for id, again := range l {
+		c.bg(func() { c.syncNow(id, again, again) })
 	}
 }
 
@@ -265,6 +322,9 @@ func (c *Core) onSyncIndex(k *conn, m Msg) {
 	c.saveSyncL(k.id, s)
 	c.mu.Unlock()
 	if len(want) > 0 {
+		c.mu.Lock()
+		s.asked = time.Now()
+		c.mu.Unlock()
 		k.send(newMsg("sync.pull", "", want))
 	}
 	if x.Reply {
@@ -365,6 +425,11 @@ func (c *Core) acceptSyncL(t *Transfer) bool {
 			if end {
 				for _, f := range t.Files {
 					delete(s.pending, f.Path)
+				}
+				if t.State == "done" {
+					s.retry = 0
+				} else {
+					s.again = true
 				}
 				s.last = time.Now().Unix()
 				c.saveSyncL(t.Device, s)

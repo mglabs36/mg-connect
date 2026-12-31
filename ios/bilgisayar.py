@@ -1,5 +1,5 @@
 """dene.sh için: Fedora gibi davranan mgc-cli. Eşleşmeyi onaylar, telefon hazır olunca dosya yollar."""
-import filecmp, json, os, socket, subprocess, threading, time
+import filecmp, glob, json, os, socket, subprocess, threading, time
 G = "/tmp/mgc-goruntu"; f = open("/tmp/bilgisayar.txt", "w")
 p = subprocess.Popen(["/tmp/mgc-cli", "-dir", f"/tmp/pc{os.getpid()}", "-name", "Fedora KDE", "-port", "47811"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, "MGC_SCREEN": os.path.abspath("ekran.jpg")})
 def cagir(**k): p.stdin.write(json.dumps(k) + "\n"); p.stdin.flush()
@@ -41,6 +41,11 @@ def gonder(d):
     cagir(m="send", device=d, items=[{"path": "/tmp/Rapor 2026.pdf"}])
     while not os.path.exists(G + "/gonder2"): time.sleep(.5)
     print("ARKA PLAN: bağlantı", bagli.get(d)); cagir(m="send", device=d, items=[{"path": "/tmp/Arka plan.zip"}])
+    while not var("esitle"): time.sleep(.5)
+    es = glob.glob(os.path.expanduser("~/Library/Developer/CoreSimulator/Devices/*/data/Containers/Data/Application/*/Documents/E*itleme"))[0]; pc = f"/tmp/pc{os.getpid()}/sync"; os.makedirs(pc, exist_ok=True)
+    open(es + "/iphonedan.txt", "w").write("bir"); open(pc + "/bilgisayardan.txt", "w").write("iki"); cagir(m="device.perms", device=d, perms={"sync": True})
+    while not (os.path.exists(pc + "/iphonedan.txt") and os.path.exists(es + "/bilgisayardan.txt")): time.sleep(.5)
+    print("AKTARIM EŞİTLEME: iki yönde geldi", open(pc + "/iphonedan.txt").read(), open(es + "/bilgisayardan.txt").read(), flush=True); open(f"{G}/esitlendi", "w").close()
 bagli = {}
 for s in p.stdout:
     d = json.loads(s)

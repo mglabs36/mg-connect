@@ -76,6 +76,8 @@ func (c *Core) call(raw []byte) (any, error) {
 	case "wake": // uygulama uykudan uyandı: dinleyici ve bağlantılar ölmüş olabilir
 		c.relisten()
 		c.netChanged()
+	case "ui": // arayüz ekrana geldi ya da ekrandan gitti
+		c.setQuiet(!a.On)
 	case "refresh":
 		c.mu.Lock()
 		c.retry = map[string]*retryState{}
@@ -222,7 +224,7 @@ func (c *Core) setSettings(raw json.RawMessage) error {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	s := &c.d.Settings
+	s, moved := &c.d.Settings, false
 	if n.Name != nil {
 		if v := cleanLabel(*n.Name, 40); v != "" {
 			s.Name = v
@@ -236,7 +238,11 @@ func (c *Core) setSettings(raw json.RawMessage) error {
 			if !filepath.IsAbs(*x.v) {
 				return errors.New("Klasör yolu geçersiz")
 			}
-			*x.d = filepath.Clean(*x.v)
+			v := filepath.Clean(*x.v)
+			if x.d == &s.SyncDir && v != *x.d {
+				moved = true
+			}
+			*x.d = v
 		}
 	}
 	if n.Commands != nil {
@@ -255,6 +261,9 @@ func (c *Core) setSettings(raw json.RawMessage) error {
 	}
 	for k, v := range n.NotifApps {
 		s.NotifApps[k] = v
+	}
+	if moved {
+		c.syncMovedL()
 	}
 	c.save()
 	c.touch()

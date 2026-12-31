@@ -16,6 +16,8 @@ class Nsd(ctx: Context, private val id: String, private val port: Int) {
     private val m = ctx.getSystemService(NsdManager::class.java)
     private val h = Handler(Looper.getMainLooper())
     private var name = ""
+    /** Uygulama ekrandayken yeni cihaz aranır. Arama kapalıyken de bu telefon bulunabilir. */
+    var search = true
     private var reg: NsdManager.RegistrationListener? = null
     private var disc: NsdManager.DiscoveryListener? = null
     private val queue = ArrayDeque<NsdServiceInfo>() // eski Android sürümleri aynı anda tek çözümlemeye izin verir
@@ -31,7 +33,7 @@ class Nsd(ctx: Context, private val id: String, private val port: Int) {
         reg = null; disc = null
         h.removeCallbacksAndMessages(null)
         queue.clear(); busy = false
-        h.postDelayed({ register(); discover() }, 400)
+        h.postDelayed({ register(); if (search) discover() }, 400)
     }
 
     private fun register() {

@@ -7,7 +7,7 @@ settings:
   base:
     # Kimliği değiştirmek için yalnızca bu satır yeter
     MGC_KIMLIK: com.mglabs.mgconnect
-    MARKETING_VERSION: "0.1.3"
+    MARKETING_VERSION: "0.1.4"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"

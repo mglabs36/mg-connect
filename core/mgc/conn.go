@@ -344,6 +344,8 @@ func (c *Core) removeL(k *conn) {
 			w = 1500 * time.Millisecond
 		}
 		c.retry[k.id] = &retryState{next: time.Now().Add(w), delay: time.Second}
+		c.lostAt = time.Now()
+		c.pokeL()
 	}
 	if k.pair != nil {
 		c.endPairL(k, "Bağlantı kesildi")
@@ -378,18 +380,18 @@ func (c *Core) connected(k *conn) {
 	}
 }
 
-const pingEvery = 8 * time.Second
-
 func (c *Core) writeLoop(k *conn) {
-	tick := time.NewTicker(pingEvery)
-	defer tick.Stop()
 	defer k.close()
+	last := time.Now()
 	for {
 		var m Msg
+		tick := time.NewTimer(time.Until(last.Add(c.pingGap())))
 		select {
 		case <-k.done:
+			tick.Stop()
 			return
 		case m = <-k.out:
+			tick.Stop()
 		case <-tick.C:
 			c.mu.Lock()
 			unp := c.d.Peers[k.id] == nil && k.pair == nil && time.Since(k.since) > 2*time.Minute
@@ -400,6 +402,9 @@ func (c *Core) writeLoop(k *conn) {
 			}
 			m = Msg{T: "ping"}
 		}
+		if m.T == "ping" {
+			last = time.Now()
+		}
 		k.tc.SetWriteDeadline(time.Now().Add(15 * time.Second))
 		if writeFrame(k.tc, m) != nil {
 			return
@@ -409,7 +414,7 @@ func (c *Core) writeLoop(k *conn) {
 
 func (c *Core) readLoop(k *conn) {
 	for {
-		k.tc.SetReadDeadline(time.Now().Add(3 * pingEvery))
+		k.tc.SetReadDeadline(time.Now().Add(c.silence()))
 		// Eşleşme durumu mesaj beklerken değişebilir, bu yüzden başlık geldikten sonra bakılır
 		paired := false
 		var m Msg
@@ -432,8 +437,11 @@ func (c *Core) readLoop(k *conn) {
 			if !k.pingAt.IsZero() {
 				k.rtt = float64(time.Since(k.pingAt).Microseconds()) / 1000
 			}
+			quiet := c.quiet
 			c.mu.Unlock()
-			c.touch()
+			if !quiet {
+				c.touch()
+			}
 			continue
 		}
 		if len(m.T) > 5 && m.T[:5] == "pair." {

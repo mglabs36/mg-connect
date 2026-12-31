@@ -221,26 +221,38 @@ func (c *Core) netChanged() {
 func (c *Core) maintain() {
 	c.announce()
 	c.cleanParts()
-	tick := time.NewTicker(500 * time.Millisecond)
-	defer tick.Stop()
-	lastAnn := time.Now()
-	n := 0
+	start := time.Now()
+	lastAnn, lastScan := start, start
 	for {
+		c.mu.Lock()
+		// Kopmadan hemen sonra arka planda da sık denenir, uzun süre bulunamayan cihaz için pil harcanmaz
+		quiet, calm := c.quiet, c.quiet && time.Since(c.lostAt) > 2*time.Minute
+		poke, wait := c.poke, 500*time.Millisecond
+		if quiet && time.Since(c.lostAt) > 15*time.Second {
+			wait = 5 * time.Second
+		}
+		c.mu.Unlock()
 		select {
 		case <-c.ctx.Done():
 			return
-		case <-tick.C:
+		case <-poke:
+		case <-time.After(wait):
 		}
-		n++
 		c.mu.Lock()
-		every := 60 * time.Second
+		every, slowest, scan := 60*time.Second, time.Minute, 20*time.Second
 		for id := range c.d.Peers {
 			if c.conns[id] == nil {
 				every = 10 * time.Second
 			}
 		}
-		if len(c.d.Peers) == 0 || n < 60 {
+		if len(c.d.Peers) == 0 || time.Since(start) < 30*time.Second {
 			every = 5 * time.Second
+		}
+		if quiet {
+			scan = time.Minute
+		}
+		if calm {
+			every, slowest = max(every*6, time.Minute), 5*time.Minute
 		}
 		for id, f := range c.seen {
 			if c.udp != nil && time.Since(f.at) > 3*time.Minute && c.conns[id] == nil {
@@ -266,7 +278,7 @@ func (c *Core) maintain() {
 			if now.Before(r.next) {
 				continue
 			}
-			r.delay = min(r.delay*2, time.Minute)
+			r.delay = min(r.delay*2, slowest)
 			r.next = now.Add(r.delay)
 			a := append([]string(nil), p.Addrs...)
 			if f := c.seen[id]; f != nil {
@@ -298,7 +310,8 @@ func (c *Core) maintain() {
 			lastAnn = time.Now()
 			c.announce()
 		}
-		if n%120 == 0 {
+		if time.Since(lastScan) > scan {
+			lastScan = time.Now()
 			c.syncScan()
 		}
 	}

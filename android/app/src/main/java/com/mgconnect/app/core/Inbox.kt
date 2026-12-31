@@ -58,6 +58,37 @@ class Inbox(private val ctx: Context) {
         }.getOrDefault(false)
     }
 
+    /**
+     * Eşitleme klasörü. Android 10'da İndirilenler'in altındadır, telefonun kendi Dosyalar uygulaması da gösterir.
+     * Sonraki Android'ler başka uygulamanın oraya koyduğu dosyayı bize göstermez, orada uygulamanın kendi alanı kullanılır.
+     */
+    fun syncDir(): File {
+        val own = File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "Eşitleme")
+        if (Build.VERSION.SDK_INT != 29) return own
+        val d = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "MG Connect/Eşitleme")
+        if (!writable(d)) return own
+        // Önceki sürümün gizli alandaki dosyaları yeni yerine taşınır, aynı adlı farklı dosyanın üzerine yazılmaz
+        own.walkTopDown().onEnter { it.name != ".mgconnect-parts" }.filter { it.isFile }.toList().forEach { f ->
+            runCatching {
+                var t = File(d, f.relativeTo(own).path)
+                t.parentFile?.mkdirs()
+                if (t.exists()) t = File(t.parentFile, "${f.nameWithoutExtension} (eski ${f.lastModified()})" + if (f.extension.isEmpty()) "" else ".${f.extension}")
+                val time = f.lastModified()
+                if (!f.renameTo(t)) { f.copyTo(t); check(t.length() == f.length()); f.delete() }
+                t.setLastModified(time)
+            }
+        }
+        return d
+    }
+
+    /** Eşitlemeyle gelenler galeride ve bilgisayara takılınca da görünsün */
+    fun scanSync(d: File) {
+        if (d.path.startsWith((ctx.getExternalFilesDir(null) ?: ctx.filesDir).path)) return
+        val since = System.currentTimeMillis() - 3600_000
+        val l = d.walkTopDown().onEnter { it.name != ".mgconnect-parts" }.filter { it.isFile && Os.stat(it.path).st_ctime * 1000 > since }.take(500).map { it.path }.toList()
+        if (l.isNotEmpty()) MediaScannerConnection.scanFile(ctx, l.toTypedArray(), null, null)
+    }
+
     fun mime(name: String) = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
     fun opened(transfer: String): Uri? = prefs.getString("d:$transfer", null)?.toUri()
 

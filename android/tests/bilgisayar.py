@@ -39,6 +39,9 @@ def bas(m, sn=25, kaydir=False):
 def var(m): return m in agac()
 
 kapi = ilk.get(timeout=10)["port"]
+# Android 10'da önceki sürümün gizli eşitleme klasöründeki dosya görünür yere taşınmalı
+api = int(adb("shell", "getprop", "ro.build.version.sdk")); GIZLI = f"/sdcard/Android/data/{P}/files/Eşitleme"; ES = "/sdcard/Download/MG Connect/Eşitleme" if api == 29 else GIZLI; PES = f"/tmp/pc{os.getpid()}/sync"
+if api == 29: adb("shell", f"mkdir -p '{GIZLI}/alt' && echo eski > '{GIZLI}/alt/eski not.txt'")
 adb("shell", "am", "start", "-W", "-n", f"{P}/com.mgconnect.app.MainActivity"); time.sleep(4); cek("bos")
 # Öykünücü, üzerinde çalıştığı bilgisayara 10.0.2.2 adresinden ulaşır. QR kodunun bağlantısı aynen kullanılır.
 u = iste(m="pair.qr.show")["url"]; u = re.sub(r"&h=.*", "&h=10.0.2.2", u).replace(f"&p={kapi}", f"&p={kapi}")
@@ -46,7 +49,7 @@ adb("shell", f"am start -a android.intent.action.VIEW -d '{u}'"); time.sleep(2);
 s = bekle("prompt")["prompt"]; iste(m="prompt.answer", answer={"id": s["id"], "ok": True}); tel = bekle("paired")["device"]; print("QR ile eşleşti")
 iste(m="device.perms", device=tel, perms={k: True for k in ("commands", "power", "screen", "presenter", "clipboard", "notifications")})
 iste(m="settings", set={"commands": [{"id": "1", "name": "Yedek al", "cmd": "true", "confirm": True}]})
-time.sleep(3); cek("ana"); b = iste(m="remote", device=tel, method="info.get"); print("bilgi", b); assert b["total"] > 0
+time.sleep(3); cek("ana"); adb("shell", "settings put system font_scale 1.3"); time.sleep(3); cek("buyuk-yazi"); adb("shell", "settings put system font_scale 1.0"); time.sleep(3); b = iste(m="remote", device=tel, method="info.get"); print("bilgi", b); assert b["total"] > 0
 bas("Fedora KDE"); time.sleep(1); cek("paylas"); bas("Kumanda"); time.sleep(4); assert var("Deneme Parçası"); cek("kumanda")
 bas("Ekran"); bas("Ekran görüntüsü al"); time.sleep(3); cek("ekran")
 bas("Bilgi"); bas("Testi başlat"); time.sleep(9); cek("bilgi")
@@ -69,7 +72,7 @@ adb("shell", f"am start -a android.intent.action.SEND -t application/pdf --eu an
 s = bekle("prompt")["prompt"]; iste(m="prompt.answer", answer={"id": s["id"], "ok": True}); e = bekle("transfer.end", 60); assert e["state"] == "done", e
 assert open(e["path"], "rb").read() == open("/tmp/Rapor 2026.pdf", "rb").read(); print("telefondan gelen dosya eksiksiz")
 # Arka planda bağlantı ve bildirim aktarımı
-adb("shell", "cmd notification allow_listener " + P + "/com.mgconnect.app.NotifListener"); adb("shell", "input", "keyevent", "HOME"); time.sleep(20)
+adb("shell", "cmd notification allow_listener " + P + "/com.mgconnect.app.NotifListener"); adb("shell", "input", "keyevent", "HOME"); time.sleep(100)
 assert next(d for d in durum["devices"] if d["id"] == tel)["connected"], "arka planda koptu"; print("arka planda bağlı kaldı")
 adb("shell", "am", "start", "-n", f"{P}/com.mgconnect.app.MainActivity"); time.sleep(2); bas("İzinler", kaydir=False); bas("Telefon bildirimlerini alma"); time.sleep(2); adb("shell", "input", "keyevent", "HOME"); time.sleep(1)
 adb("shell", "cmd notification post -S bigtext -t 'Deneme başlığı' etiket 'Bildirim metni'"); n = bekle("notif"); print("bildirim", n["title"], "/", n["text"]); assert n["title"] == "Deneme başlığı"
@@ -77,4 +80,21 @@ adb("shell", "am", "start", "-n", f"{P}/com.mgconnect.app.MainActivity"); time.s
 v = re.search(r"versionName=(\S+)", adb("shell", "dumpsys", "package", P))[1]; adb("shell", "input", "swipe", "500", "1500", "500", "200", "150"); adb("shell", "input", "swipe", "500", "1500", "500", "200", "150"); time.sleep(1); assert var("MG Connect " + v), v; print("ekrandaki sürüm doğru:", v)
 for _ in range(3): adb("shell", "input", "swipe", "500", "600", "500", "1700", "150")
 bas("Gerçek siyah"); bas("Cihazlar"); cek("siyah"); bas("Ayarlar"); bas("Açık"); bas("Cihazlar"); cek("acik")
+# Klasör eşitleme: iki cihazda açılır, iki yöne de dosya konur
+bas("Fedora KDE"); bas("İzinler"); bas("Klasör eşitleme"); bas("Paylaş"); time.sleep(1); assert var("Fedora KDE cihazında da"), "eksik izin söylenmiyor"
+os.makedirs(PES, exist_ok=True); open(PES + "/bilgisayardan.txt", "w").write("merhaba telefon"); iste(m="device.perms", device=tel, perms={"sync": True})
+def oku_tel(a): return adb("shell", f"cat '{ES}/{a}' 2>/dev/null").strip()
+def olana(f, ad, sn=40):
+    s = time.time()
+    while time.time() - s < sn:
+        if f(): return round(time.time() - s)
+        time.sleep(1)
+    cek("hata"); print(adb("shell", f"ls -laR '{ES}' '{GIZLI}'"), subprocess.run(["ls", "-laR", PES], capture_output=True, text=True).stdout); raise SystemExit("eşitlenmedi: " + ad)
+def oku_pc(a): return open(f"{PES}/{a}").read().strip() if os.path.exists(f"{PES}/{a}") else ""
+olana(lambda: oku_tel("bilgisayardan.txt") == "merhaba telefon", "bilgisayardan telefona")
+if api == 29: olana(lambda: oku_pc("alt/eski not.txt") == "eski", "önceki sürümün dosyası"); assert "eski not" not in adb("shell", f"ls '{GIZLI}/alt'"); print("eski eşitleme dosyası taşındı")
+adb("shell", f"echo 'merhaba pc' > '{ES}/telefondan.txt'"); sn = olana(lambda: oku_pc("telefondan.txt") == "merhaba pc", "telefondan bilgisayara", 45); time.sleep(1); cek("esitleme")
+# Uygulama ekranda değilken de sürmeli
+adb("shell", "input", "keyevent", "HOME"); time.sleep(3); open(PES + "/arkada.txt", "w").write("arkada"); iste(m="sync.now", device=tel); olana(lambda: oku_tel("arkada.txt") == "arkada", "arka planda")
+print(f"eşitleme iki yönde çalıştı, klasör {ES}, telefondaki dosya {sn} sn'de kendiliğinden gitti")
 print("Android sınaması tamam"); p.kill()

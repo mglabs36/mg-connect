@@ -338,21 +338,27 @@ func (c *Core) hostReply(req string, result json.RawMessage, e string) error {
 	return nil
 }
 
-// pollInfo bağlı cihazın pil ve depolama bilgisini dakikada bir yeniler.
+// pollInfo bağlı cihazın pil ve depolama bilgisini dakikada bir, arayüz ekranda değilken beş dakikada bir yeniler.
 func (c *Core) pollInfo(k *conn) {
 	for {
+		poke := c.poked()
 		if r, err := c.remote(k.id, "info.get", nil, 10*time.Second); err == nil && len(r) < 8<<10 {
 			c.mu.Lock()
 			k.info = r
 			c.mu.Unlock()
 			c.touch()
 		}
+		wait := time.Minute
+		if c.isQuiet() {
+			wait = 5 * time.Minute
+		}
 		select {
 		case <-k.done:
 			return
 		case <-c.ctx.Done():
 			return
-		case <-time.After(time.Minute):
+		case <-poke:
+		case <-time.After(wait):
 		}
 	}
 }

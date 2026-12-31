@@ -1,5 +1,14 @@
 # Sürüm notları
 
+## 0.1.4, geliştirme sürümü (1 Ocak 2027)
+
+- **Klasör eşitleme, Android 10:** klasör artık İndirilenler / MG Connect / Eşitleme altında, telefonun kendi Dosyalar uygulamasında görünür. Eski gizli klasördeki dosyalar kendiliğinden taşınır. Android 11 ve sonrasında klasör yine Dosyalar uygulamasında MG Connect adıyla açılır.
+- **Klasör eşitleme:** istenip gelmeyen dosya yeniden istenir (önceden uygulama yeniden başlayana kadar beklerdi). Uygulama ekrana gelince hemen eşitlenir. Klasörün yeri, son eşitleme ve karşı cihazda eksik izin ekranda yazar. Eşitleme klasörü değiştirilince dosyalar yeni klasöre de iner.
+- **Pil:** uygulama ekranda değilken bağlantı 8 yerine 25 saniyede bir yoklanır, pil bilgisi 5 dakikada bir sorulur, bulunamayan cihaz daha seyrek aranır, Android yeni cihaz aramaz ve yayın kilidini bırakır. Boştaki sürekli zamanlayıcılar kaldırıldı.
+- **iPhone:** Arka planda bağlı kal açıkken yarım saat hiçbir cihaz bağlı olmazsa sessiz ses durur. MG Connect açılınca sürer.
+- **iPhone:** aktarım göstergesinde yöne göre "Dosya alınıyor" ya da "Dosya gönderiliyor" yazar.
+- **Android:** büyük yazı boyutunda "Kodumu göster" düğmesinin yazısı kesilmez.
+
 ## 0.1.3, geliştirme sürümü (31 Aralık 2026)
 
 - **Fedora:** yeni sürüm çıkınca haber verir. Ayarlar'dan kapatılabilir.
