@@ -81,7 +81,7 @@ v = re.search(r"versionName=(\S+)", adb("shell", "dumpsys", "package", P))[1]; a
 for _ in range(3): adb("shell", "input", "swipe", "500", "600", "500", "1700", "150")
 bas("Gerçek siyah"); bas("Cihazlar"); cek("siyah"); bas("Ayarlar"); bas("Açık"); bas("Cihazlar"); cek("acik")
 # Klasör eşitleme: iki cihazda açılır, iki yöne de dosya konur
-bas("Fedora KDE"); bas("İzinler"); bas("Klasör eşitleme"); bas("Paylaş"); time.sleep(1); assert var("Fedora KDE cihazında da"), "eksik izin söylenmiyor"
+bas("Fedora KDE"); bas("Bilgi"); bas("İzinler"); bas("Klasör eşitleme"); bas("Bilgi"); bas("Paylaş"); time.sleep(1); assert var("Fedora KDE cihazında da"), "eksik izin söylenmiyor"
 os.makedirs(PES, exist_ok=True); open(PES + "/bilgisayardan.txt", "w").write("merhaba telefon"); iste(m="device.perms", device=tel, perms={"sync": True})
 def oku_tel(a): return adb("shell", f"cat '{ES}/{a}' 2>/dev/null").strip()
 def olana(f, ad, sn=40):
