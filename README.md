@@ -3,7 +3,7 @@
 <p align="center">iPhone, Android ve Fedora KDE arasında yerel ağ üzerinden şifreli dosya, pano ve bildirim paylaşımı.<br>Sunucu, hesap ya da bulut hizmeti gerekmez.</p>
 <p align="center"><a href="README.en.md">English</a> · <a href="docs/KURULUM.md">Kurulum</a> · <a href="docs/MIMARI.md">Mimari</a> · <a href="docs/PROTOKOL.md">Protokol</a> · <a href="docs/GUVENLIK.md">Güvenlik</a> · <a href="docs/GELISTIRICI.md">Geliştirici</a> · <a href="docs/SURUM_NOTLARI.md">Sürüm notları</a></p>
 
-> **Durum: 0.1.4, geliştirme sürümü.** Otomatik sınamalardan geçti, gerçek telefonlar arasında henüz denenmedi. Nelerin sınandığı [sürüm notlarında](docs/SURUM_NOTLARI.md) yazar.
+> **Durum: 0.1.4, geliştirme sürümü.** Otomatik sınamalardan geçti. Gerçek cihazlarda Fedora KDE ile denendi: iPhone ile dosya ve pano çalıştı, Android ile bağlantı çalıştı. Nelerin sınandığı [sürüm notlarında](docs/SURUM_NOTLARI.md) yazar.
 
 ## Ekran görüntüleri
 

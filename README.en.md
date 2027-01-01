@@ -6,7 +6,7 @@
 
 Encrypted file, clipboard and notification sharing between iPhone, Android and Fedora KDE over the local network. No server, account or cloud service.
 
-> **Status: 0.1.4, development release.** It passes the automated tests but has not yet been tried between physical phones. The user interface is currently Turkish only.
+> **Status: 0.1.4, development release.** It passes the automated tests. It has also been tried on physical devices with Fedora KDE: file transfer and clipboard worked with an iPhone, and the connection worked with an Android phone. The user interface is currently Turkish only.
 
 ## What it does
 
