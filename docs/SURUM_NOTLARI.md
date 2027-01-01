@@ -8,6 +8,9 @@
 - **iPhone:** Arka planda bağlı kal açıkken yarım saat hiçbir cihaz bağlı olmazsa sessiz ses durur. MG Connect açılınca sürer.
 - **iPhone:** aktarım göstergesinde yöne göre "Dosya alınıyor" ya da "Dosya gönderiliyor" yazar.
 - **Android:** büyük yazı boyutunda "Kodumu göster" düğmesinin yazısı kesilmez.
+- Sınandı: Android 10 ve 15 öykünücüsü ile iPhone simülatöründe iki yönde eşitleme, Android 10'da eski klasörün taşınması, Android'de 100 saniye arka planda bağlı kalma. Çekirdek boştayken 120 saniyede 3619 yerine 828 kez uyandı (bilgisayarda ölçüldü).
+- Gerçek cihazda kullanıcı denedi (0.1.3, iPhone ve Huawei): 980 MB ve 1 GB dosya, kilitli ekranda aktarım, metin, hız testi.
+- Sınanmadı: gerçek telefonda pil tüketimi, yarım saat sonra sessiz sesin durması.
 
 ## 0.1.3, geliştirme sürümü (31 Aralık 2026)
 
