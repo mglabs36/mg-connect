@@ -1,4 +1,5 @@
 #pragma once
+#include <QElapsedTimer>
 #include <QHash>
 #include <QJSValue>
 #include <QNetworkAccessManager>
@@ -65,6 +66,7 @@ public Q_SLOTS: // D-Bus: ikinci kez açılan uygulama ve Dolphin menüsü burad
     Q_SCRIPTABLE void Show(const QString &token = {});
     Q_SCRIPTABLE void SendFiles(const QStringList &paths);
     Q_SCRIPTABLE void OpenUrl(const QString &url);
+    Q_SCRIPTABLE void Do(const QString &action, const QString &token = {}); // settings, transfers, pair, clipboard, sync
 
 Q_SIGNALS:
     void stateChanged();
@@ -79,10 +81,13 @@ Q_SIGNALS:
     void showWindow(const QString &token);
     void textReceived(const QString &name, const QString &text);
     void pairLink(const QString &url);
+    void openPage(const QString &name);
 
 private:
     void onEvent(const QJsonObject &e);
     void netChanged();
+    void say(const QString &text, bool bad);
+    void run(const QJsonObject &req, const QString &done);
     void checkUpdate();
     QNetworkAccessManager *m_net = nullptr;
     QString m_newVersion;
@@ -94,6 +99,7 @@ private:
     int m_seq = 0, m_callId = 0;
     QHash<int, QJSValue> m_callbacks;
     bool m_running = false;
+    QElapsedTimer m_up;
     std::atomic<bool> m_stop{false};
     QThread *m_events = nullptr;
     Avahi *m_avahi = nullptr;

@@ -2,7 +2,7 @@
 çekirdeğin ekrandaki düğmelerine karşılık gelen xdotool tıklamalarıyla yanıt verilir."""
 import json, os, subprocess, sys, threading, time, queue
 cli, port, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-p = subprocess.Popen([cli, "-dir", "/tmp/telefon", "-name", "Mahsun'un iPhone'u", "-os", "ios"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+p = subprocess.Popen([cli, "-dir", "/tmp/telefon", "-name", "Deneme iPhone'u", "-os", "ios"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 olay, yanit, durum = queue.Queue(), queue.Queue(), {}
 def oku():
     for s in p.stdout:

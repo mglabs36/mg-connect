@@ -26,8 +26,9 @@ int main(int argc, char **argv) {
     p.setApplicationDescription("MG Connect");
     p.addHelpOption();
     p.addVersionOption();
-    QCommandLineOption bg("background", "Pencere açmadan sistem tepsisinde başlat"), send("send", "Verilen dosyaları göndermek için cihaz seçtir");
-    p.addOptions({bg, send});
+    QCommandLineOption bg("background", "Pencere açmadan sistem tepsisinde başlat"), send("send", "Verilen dosyaları göndermek için cihaz seçtir"),
+        act("do", "Bir işi doğrudan yap: settings, transfers, pair, clipboard, sync", "iş");
+    p.addOptions({bg, send, act});
     p.addPositionalArgument("dosya", "Gönderilecek dosyalar ya da mgconnect:// bağlantısı", "[dosya...]");
     p.process(app);
     QStringList files, args = p.positionalArguments();
@@ -46,6 +47,7 @@ int main(int argc, char **argv) {
         QDBusInterface other("org.mgconnect.App", "/App", "org.mgconnect.App", bus);
         if (!files.isEmpty()) other.call("SendFiles", files);
         else if (!link.isEmpty()) other.call("OpenUrl", link);
+        else if (p.isSet(act)) other.call("Do", p.value(act), qEnvironmentVariable("XDG_ACTIVATION_TOKEN"));
         else if (!p.isSet(bg)) other.call("Show", qEnvironmentVariable("XDG_ACTIVATION_TOKEN"));
         return 0;
     }
@@ -85,6 +87,7 @@ int main(int argc, char **argv) {
 
     if (!p.isSet(bg) || !QSystemTrayIcon::isSystemTrayAvailable()) show({});
     if (!files.isEmpty()) backend.SendFiles(files);
+    if (p.isSet(act)) QMetaObject::invokeMethod(&backend, [&backend, a = p.value(act)] { backend.Do(a); }, Qt::QueuedConnection);
     if (!link.isEmpty()) QMetaObject::invokeMethod(&backend, [&backend, link] { backend.OpenUrl(link); }, Qt::QueuedConnection);
 
     // Derleme sınaması: MGC_SHOTS klasörüne her sayfanın görüntüsünü kaydedip çıkar

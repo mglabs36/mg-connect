@@ -15,9 +15,11 @@ ss -ltnp | grep mg-connect
 echo "== Avahi yayını"; timeout 8 avahi-browse -rtp _mgconnect._tcp | tee "$O/avahi.txt"; grep -q '"os=linux"' "$O/avahi.txt"
 P=$(ss -ltnp | sed -n 's/.*:\([0-9]*\) .*"mg-connect".*/\1/p' | head -1)
 python3 "$(dirname "$0")/telefon.py" "$CLI" "$P" "$O"
+# Simge menüsündeki işler: bilinmeyen ad dahil hiçbiri uygulamayı düşürmez
+for i in settings transfers pair clipboard sync bilinmeyen; do timeout 10 mg-connect --do "$i"; sleep 1; kill -0 $A; done
 kill $A; wait $A 2>/dev/null || true
 echo "== Ekran görüntüleri"
-( "$CLI" -dir /tmp/telefon -name "Mahsun'un iPhone'u" -os ios -yes < /dev/null > /dev/null 2>&1 & echo $! > /tmp/cli.pid )
+( "$CLI" -dir /tmp/telefon -name "Deneme iPhone'u" -os ios -yes < /dev/null > /dev/null 2>&1 & echo $! > /tmp/cli.pid )
 printf 'Name: mg-connect\nVersion:        9.9.9\n' > /tmp/yeni.spec
 sleep 1; MGC_UPDATE_URL=file:///tmp/yeni.spec MGC_SHOTS="$O" timeout 60 mg-connect >> "$O/uygulama.txt" 2>&1; kill "$(cat /tmp/cli.pid)"
 ls "$O"; if grep -E 'qrc:.*(Error|error|undefined|Cannot|Unable|is not)' "$O/uygulama.txt"; then echo "Arayüzde hata var"; exit 1; fi

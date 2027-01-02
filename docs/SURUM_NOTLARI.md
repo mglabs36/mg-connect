@@ -1,5 +1,13 @@
 # Sürüm notları
 
+## 0.1.5, geliştirme sürümü (2 Ocak 2027)
+
+- **Fedora:** uygulama simgesine sağ tıklayınca sık kullanılan işler çıkar: Panoyu gönder, Şimdi eşitle, QR ile eşleştir, Aktarımlar, Ayarlar. Aynı işler komutla da yapılır: `mg-connect --do clipboard|sync|pair|transfers|settings`.
+- **Fedora:** pano tek bağlı cihaza doğrudan gider. Birden çok cihaz bağlıysa uygulama açılır ve cihazı sen seçersin. Pencere kapalıyken sonuç bildirimle söylenir.
+- iPhone ve Android uygulamalarında yalnızca sürüm numarası değişti.
+- Sınandı: yalıtılmış bir KDE oturumunda, sahte bir telefonla beş işin hepsi, cihaz yokken uyarı ve panonun karşı tarafa ulaşması.
+- Sınanmadı: gerçek telefonla menüden pano ve eşitleme, birden çok bağlı cihaz.
+
 ## 0.1.4, geliştirme sürümü (1 Ocak 2027)
 
 - **Klasör eşitleme, Android 10:** klasör artık İndirilenler / MG Connect / Eşitleme altında, telefonun kendi Dosyalar uygulamasında görünür. Eski gizli klasördeki dosyalar kendiliğinden taşınır. Android 11 ve sonrasında klasör yine Dosyalar uygulamasında MG Connect adıyla açılır.

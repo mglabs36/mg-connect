@@ -12,3 +12,34 @@ Categories=Qt;KDE;Network;FileTransfer;
 Keywords=phone;telefon;transfer;aktarım;iphone;android;
 MimeType=x-scheme-handler/mgconnect;
 StartupNotify=true
+Actions=Clipboard;Sync;Pair;Transfers;Settings;
+
+[Desktop Action Clipboard]
+Name=Send clipboard
+Name[tr]=Panoyu gönder
+Icon=edit-paste
+Exec=mg-connect --do clipboard
+
+[Desktop Action Sync]
+Name=Sync now
+Name[tr]=Şimdi eşitle
+Icon=folder-sync
+Exec=mg-connect --do sync
+
+[Desktop Action Pair]
+Name=Pair with QR code
+Name[tr]=QR ile eşleştir
+Icon=view-barcode-qr
+Exec=mg-connect --do pair
+
+[Desktop Action Transfers]
+Name=Transfers
+Name[tr]=Aktarımlar
+Icon=document-send
+Exec=mg-connect --do transfers
+
+[Desktop Action Settings]
+Name=Settings
+Name[tr]=Ayarlar
+Icon=configure
+Exec=mg-connect --do settings

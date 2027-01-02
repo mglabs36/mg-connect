@@ -31,6 +31,7 @@ ApplicationWindow {
         target: backend
         function onToast(text, bad) { win.toast(text, bad) }
         function onPairLink(url) { link.url = url; link.open() }
+        function onOpenPage(name) { if (name === "pair") { win.page = "home"; qrs.open() } else { qrs.close(); win.page = name } }
     }
 
     RowLayout {

@@ -66,6 +66,7 @@ bool Backend::start() {
         return false;
     }
     m_running = true;
+    m_up.start();
     m_host = new Host(this);
     m_notifier = new Notifier(this);
     connect(m_notifier, &Notifier::action, this, [this](const QString &kind, const QString &data, const QString &act) {
@@ -292,6 +293,61 @@ void Backend::sendPending(const QString &device) {
 void Backend::clearPending() { m_pending.clear(); Q_EMIT pendingFilesChanged(); }
 void Backend::Show(const QString &token) { Q_EMIT showWindow(token); }
 void Backend::OpenUrl(const QString &url) { Show(); if (url.startsWith("mgconnect://pair")) Q_EMIT pairLink(url); }
+
+// Pencere önde değilken sonuç bildirimle söylenir
+void Backend::say(const QString &text, bool bad) {
+    if (QGuiApplication::focusWindow() || !m_notifier) Q_EMIT toast(text, bad);
+    else m_notifier->show("do", "MG Connect", text, "do", "", {}, false);
+}
+
+void Backend::run(const QJsonObject &req, const QString &done) {
+    QPointer<Backend> self(this);
+    QThreadPool::globalInstance()->start([self, req, done] {
+        QJsonObject r = coreCall(req);
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [self, r, done] {
+            if (self) self->say(r["ok"].toBool() ? done : r["e"].toString(), !r["ok"].toBool());
+        }, Qt::QueuedConnection);
+    });
+}
+
+// Uygulama simgesinin sağ tık menüsündeki işler
+void Backend::Do(const QString &action, const QString &token) {
+    if (action == "settings" || action == "transfers" || action == "pair") {
+        Show(token);
+        Q_EMIT openPage(action);
+        return;
+    }
+    const bool clip = action == "clipboard";
+    if (!clip && action != "sync") return;
+    QList<QVariantMap> on;
+    for (const auto &v : m_state["devices"].toList()) {
+        QVariantMap d = v.toMap();
+        if (d["paired"].toBool() && d["connected"].toBool()) on << d;
+    }
+    if (on.isEmpty()) {
+        // Uygulama yeni açıldıysa cihazların bağlanması birkaç saniye sürer
+        if (m_running && m_up.elapsed() < 8000) QTimer::singleShot(1000, this, [this, action] { Do(action); });
+        else say("Bağlı cihaz yok", true);
+        return;
+    }
+    if (clip) {
+        if (on.size() > 1) { // yanlış cihaza gitmesin
+            Show(token);
+            Q_EMIT openPage("home");
+            Q_EMIT toast("Birden çok cihaz bağlı. Panoyu göndereceğin cihazı aç", false);
+            return;
+        }
+        run({{"m", "clip.send"}, {"device", on[0]["id"].toString()}, {"text", KSystemClipboard::instance()->text(QClipboard::Clipboard)}}, "Pano gönderildi: " + on[0]["name"].toString());
+        return;
+    }
+    bool any = false;
+    for (const auto &d : std::as_const(on)) {
+        if (!d["perms"].toMap()["sync"].toBool()) continue;
+        any = true;
+        run({{"m", "sync.now"}, {"device", d["id"].toString()}}, "Eşitleme başladı: " + d["name"].toString());
+    }
+    if (!any) say("Klasör eşitleme bağlı cihazlarda kapalı. Cihazın sayfasından açabilirsin", true);
+}
 
 void Backend::sendClipboard(const QString &device) {
     call({{"m", "clip.send"}, {"device", device}, {"text", KSystemClipboard::instance()->text(QClipboard::Clipboard)}});

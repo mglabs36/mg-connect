@@ -1,5 +1,5 @@
 Name:           mg-connect
-Version:        0.1.4
+Version:        0.1.5
 Release:        1%{?dist}
 Summary:        Connect your phone and computer over the local network
 License:        GPL-3.0-or-later
@@ -47,6 +47,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/org.mgconnect.
 %{_datadir}/icons/hicolor/*/apps/org.mgconnect.App*
 
 %changelog
+* Sat Jan 02 2027 MGLabs <mglabs36@users.noreply.github.com> - 0.1.5-1
+- Common tasks in the app icon's right-click menu
+
 * Fri Jan 01 2027 MGLabs <mglabs36@users.noreply.github.com> - 0.1.4-1
 - Fewer background wakeups, more reliable folder sync
 
